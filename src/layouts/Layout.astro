@@ -73,6 +73,17 @@ const { title, description } = Astro.props;
           inset 0 2px 4px rgba(255, 255, 255, 0.95) !important;
       }
 
+      /* Barra superior sticky para que NUNCA tape los títulos */
+      header {
+        position: sticky !important;
+        top: 0.75rem !important;
+        z-index: 30 !important;
+        width: calc(100% - 1.5rem) !important;
+        max-width: 680px !important;
+        margin: 0.75rem auto 0 auto !important;
+        padding: 0.65rem 1rem !important;
+      }
+
       main {
         width: calc(100% - 1.5rem) !important;
         max-width: 680px !important;
@@ -81,17 +92,24 @@ const { title, description } = Astro.props;
       }
 
       footer {
-        margin-bottom: 5rem !important; /* Espacio extra abajo para que la pastilla no tape el footer en celu */
+        width: calc(100% - 1.5rem) !important;
+        max-width: 680px !important;
+        margin: 0 auto 5rem auto !important;
       }
 
       @media (min-width: 640px) {
+        header {
+          padding: 0.75rem 1.5rem !important;
+          border-radius: 24px !important;
+        }
         main {
-          margin: 1.5rem auto !important;
+          margin: 1.25rem auto !important;
           padding: 2rem !important;
           border-radius: 24px !important;
         }
         footer {
-          margin-bottom: 1.5rem !important;
+          margin: 0 auto 1.5rem auto !important;
+          border-radius: 24px !important;
         }
       }
 
