@@ -31,6 +31,7 @@ const tickets = defineCollection({
     rating: z.number().min(0.5).max(5),
     sala: z.string().optional(),
     asiento: z.string().optional(),
+    hora: z.string().optional(),
     review: z.string(),
     date: z.coerce.date(),
     draft: z.boolean().optional(),
