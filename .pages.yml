@@ -9,14 +9,28 @@ content:
     type: collection
     subfolders: true
     fields:
+      - name: type
+        label: Tipo
+        type: select
+        default: post
+        options:
+          values:
+            - value: post
+              label: Post largo
+            - value: twitt
+              label: Twitt (corto)
       - name: title
-        label: Título
+        label: Título (solo para post largo)
         type: string
-        required: true
+        required: false
       - name: description
-        label: Bajada
+        label: Bajada (solo para post largo)
         type: string
-        required: true
+        required: false
+      - name: image
+        label: Imagen (opcional)
+        type: image
+        required: false
       - name: date
         label: Fecha
         type: date
