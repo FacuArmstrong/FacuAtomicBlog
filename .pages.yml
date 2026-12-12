@@ -29,38 +29,6 @@ content:
         label: Contenido
         type: rich-text
 
-  - name: projects
-    label: Proyectos
-    path: src/content/projects
-    type: collection
-    subfolders: true
-    fields:
-      - name: title
-        label: Título
-        type: string
-        required: true
-      - name: description
-        label: Descripción
-        type: string
-        required: true
-      - name: date
-        label: Fecha
-        type: date
-        required: true
-      - name: draft
-        label: Borrador
-        type: boolean
-        default: false
-      - name: demoURL
-        label: Link de demo (opcional)
-        type: string
-      - name: repoURL
-        label: Link de GitHub/repo (opcional)
-        type: string
-      - name: body
-        label: Contenido
-        type: rich-text
-
   - name: fotos
     label: Fotos
     path: src/content/fotos
@@ -73,6 +41,43 @@ content:
       - name: image
         label: Foto
         type: image
+        required: true
+      - name: date
+        label: Fecha
+        type: date
+        required: true
+      - name: draft
+        label: Borrador
+        type: boolean
+        default: false
+
+  - name: tickets
+    label: Tickets
+    path: src/content/tickets
+    type: collection
+    fields:
+      - name: title
+        label: Película
+        type: string
+        required: true
+      - name: cine
+        label: Cine / Lugar
+        type: string
+        default: Caballito
+        required: true
+      - name: rating
+        label: Puntaje (0.5 a 5)
+        type: number
+        required: true
+      - name: sala
+        label: Sala / Formato (opcional)
+        type: string
+      - name: asiento
+        label: Fila y Butaca (ej. FILA:H BUT:13)
+        type: string
+      - name: review
+        label: Mini reseña tipo Letterboxd
+        type: string
         required: true
       - name: date
         label: Fecha
