@@ -3,9 +3,47 @@ import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 
-const fotos = (await getCollection("fotos"))
+// 1. Fotos subidas directo en la sección Fotos
+const fotosDirectas = (await getCollection("fotos"))
   .filter((f) => !f.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .map((f) => ({
+    title: f.data.title,
+    image: f.data.image,
+    date: f.data.date,
+    href: null as string | null,
+  }));
+
+// 2. Función para sacar imágenes del contenido Markdown de posts y proyectos
+function extraerImagenes(items: any[], baseRuta: string) {
+  const regexImg = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+  const resultado = [];
+
+  for (const item of items) {
+    if (item.data.draft || !item.body) continue;
+    let match;
+    while ((match = regexImg.exec(item.body)) !== null) {
+      const alt = match[1]?.trim();
+      const src = match[2]?.trim();
+      if (src) {
+        resultado.push({
+          title: alt || item.data.title,
+          image: src,
+          date: item.data.date,
+          href: `${baseRuta}/${item.id}`,
+        });
+      }
+    }
+  }
+  return resultado;
+}
+
+const fotosPosts = extraerImagenes(await getCollection("blog"), "/blog");
+const fotosProyectos = extraerImagenes(await getCollection("projects"), "/projects");
+
+// 3. Juntamos todo y ordenamos de más nueva a más vieja
+const todasLasFotos = [...fotosDirectas, ...fotosPosts, ...fotosProyectos].sort(
+  (a, b) => b.date.valueOf() - a.date.valueOf()
+);
 ---
 
 <Layout title="Fotos" description="Archivo visual y photo dumps">
@@ -16,22 +54,39 @@ const fotos = (await getCollection("fotos"))
         <p class="text-sm opacity-80">archivo visual, flashes y cosas sueltas</p>
       </div>
 
-      {fotos.length === 0 ? (
+      {todasLasFotos.length === 0 ? (
         <p class="text-sm opacity-70">todavía no hay fotos subidas acá.</p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {fotos.map((item) => (
+          {todasLasFotos.map((item) => (
             <figure class="rounded-2xl border border-white/40 bg-white/25 p-3 shadow-sm backdrop-blur-md transition hover:scale-[1.01]">
-              <img
-                src={item.data.image}
-                alt={item.data.title}
-                loading="lazy"
-                class="aspect-square w-full rounded-xl object-cover"
-              />
+              {item.href ? (
+                <a href={item.href} class="block">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    class="aspect-square w-full rounded-xl object-cover"
+                  />
+                </a>
+              ) : (
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  class="aspect-square w-full rounded-xl object-cover"
+                />
+              )}
               <figcaption class="mt-2.5 flex items-baseline justify-between gap-2 px-1">
-                <span class="font-medium text-sm">{item.data.title}</span>
+                {item.href ? (
+                  <a href={item.href} class="font-medium text-sm hover:underline">
+                    {item.title}
+                  </a>
+                ) : (
+                  <span class="font-medium text-sm">{item.title}</span>
+                )}
                 <span class="text-xs opacity-70 shrink-0">
-                  {item.data.date.toLocaleDateString("es-AR")}
+                  {item.date.toLocaleDateString("es-AR")}
                 </span>
               </figcaption>
             </figure>
