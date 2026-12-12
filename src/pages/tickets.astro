@@ -12,6 +12,10 @@ function renderStars(rating: number) {
   const half = rating % 1 >= 0.5 ? "½" : "";
   return "★".repeat(full) + half;
 }
+
+function formatRating(rating: number) {
+  return Number.isInteger(rating) ? String(rating) : rating.toFixed(1);
+}
 ---
 
 <Layout title="Tickets" description="Archivo de cine tipo Letterboxd en papel térmico">
@@ -42,15 +46,15 @@ function renderStars(rating: number) {
                     {item.data.cine}
                   </p>
 
-                  {/* Bloque negro grande con la Sala igual al original */}
-                  <div class="ticket-banner my-1.5 flex items-center justify-center bg-[#181818] px-2 py-1">
-                    <span class="text-2xl font-black tracking-widest uppercase text-[#f4f3ef]">
+                  {/* Bloque negro grande con la Sala en blanco igual al ticket */}
+                  <div class="ticket-banner my-1.5 flex items-center justify-center bg-[#181818] px-2 py-1.5 text-center">
+                    <span class="text-2xl font-black tracking-widest uppercase !text-[#f4f3ef]">
                       {item.data.sala || "SALA 01"}
                     </span>
                   </div>
 
                   {/* Título de la película */}
-                  <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight text-[#181818]">
+                  <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight !text-[#181818]">
                     {item.data.title}
                   </h2>
 
@@ -60,20 +64,20 @@ function renderStars(rating: number) {
                   </p>
 
                   {/* Bloque negro secundario estilo FILA:H BUT:13 */}
-                  <div class="mt-1.5 inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider text-[#f4f3ef]">
+                  <div class="mt-1.5 inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
                     {item.data.asiento || "FILA:A BUT:01"}
                   </div>
 
-                  {/* Puntaje con estrellas donde iba el precio */}
+                  {/* Puntaje con estrellas sin .0 en enteros */}
                   <p class="mt-1.5 text-[17px] font-bold tracking-tight">
-                    {renderStars(item.data.rating)} {item.data.rating.toFixed(1)}/5
+                    {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
                   </p>
                 </div>
 
                 {/* Línea punteada de corte */}
                 <div class="border-t border-dashed border-[#181818]/70 my-1" />
 
-                {/* Reseña debajo de la línea punteada, sin datos de transacción */}
+                {/* Reseña debajo de la línea punteada */}
                 <div class="px-5 pt-2.5 pb-6">
                   <p class="text-[13.5px] leading-snug">
                     "{item.data.review}"
