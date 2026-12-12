@@ -11,7 +11,7 @@ import Giscus from "@components/Giscus.astro";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog"))
-    .filter((post) => !post.data.draft)
+    .filter((post) => !post.data.draft && post.data.type !== "twitt")
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   return posts.map((post) => ({
     params: { id: post.id },
@@ -21,7 +21,7 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"blog">;
 
 const posts = (await getCollection("blog"))
-  .filter((post) => !post.data.draft)
+  .filter((post) => !post.data.draft && post.data.type !== "twitt")
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 function getNextPost() {
@@ -51,7 +51,7 @@ const post = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
-<Layout title={post.data.title} description={post.data.description}>
+<Layout title={post.data.title ?? "post"} description={post.data.description ?? ""}>
   <Container>
     <div class="animate">
       <BackToPrevious href="/blog">Back to blog</BackToPrevious>
@@ -69,7 +69,7 @@ const { Content, headings } = await render(post);
         )}        
       </div>
       <h1 class="animate text-3xl font-semibold text-black dark:text-white">
-        {post.data.title}
+        {post.data.title ?? "post"}
       </h1>
       {
         post.data.tags && post.data.tags?.length > 0 ? (
