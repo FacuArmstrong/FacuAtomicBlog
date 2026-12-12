@@ -2,12 +2,12 @@ import type { APIRoute } from "astro";
 
 export const prerender = false;
 
-const CLIENT_ID = import.meta.env.SPOTIFY_CLIENT_ID;
-const CLIENT_SECRET = import.meta.env.SPOTIFY_CLIENT_SECRET;
-const REFRESH_TOKEN = import.meta.env.SPOTIFY_REFRESH_TOKEN;
-
 async function getAccessToken() {
-  const basic = Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64");
+  const clientId = process.env.SPOTIFY_CLIENT_ID || import.meta.env.SPOTIFY_CLIENT_ID;
+  const clientSecret = process.env.SPOTIFY_CLIENT_SECRET || import.meta.env.SPOTIFY_CLIENT_SECRET;
+  const refreshToken = process.env.SPOTIFY_REFRESH_TOKEN || import.meta.env.SPOTIFY_REFRESH_TOKEN;
+
+  const basic = Buffer.from(`${clientId?.trim()}:${clientSecret?.trim()}`).toString("base64");
   const res = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
     headers: {
@@ -16,7 +16,7 @@ async function getAccessToken() {
     },
     body: new URLSearchParams({
       grant_type: "refresh_token",
-      refresh_token: REFRESH_TOKEN,
+      refresh_token: (refreshToken || "").trim(),
     }),
   });
   return res.json();
@@ -24,7 +24,15 @@ async function getAccessToken() {
 
 export const GET: APIRoute = async () => {
   try {
-    const { access_token } = await getAccessToken();
+    const tokenData = await getAccessToken();
+    if (!tokenData.access_token) {
+      return new Response(JSON.stringify({ error: "Falta clave en Vercel", detail: tokenData }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const access_token = tokenData.access_token;
 
     const [nowRes, recentRes] = await Promise.all([
       fetch("https://api.spotify.com/v1/me/player/currently-playing", {
@@ -83,7 +91,10 @@ export const GET: APIRoute = async () => {
         },
       }
     );
-  } catch (e) {
-    return new Response(JSON.stringify({ error: "Spotify error" }), { status: 500 });
+  } catch (e: any) {
+    return new Response(JSON.stringify({ error: e?.message || "Spotify error" }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 };
