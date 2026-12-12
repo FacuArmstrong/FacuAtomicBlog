@@ -4,12 +4,24 @@ import Container from "@components/Container.astro";
 import { SITE, HOME, SOCIALS } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 
-const blog = (await getCollection("blog"))
+const rawBlog = (await getCollection("blog"))
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+
+const feed = await Promise.all(
+  rawBlog.map(async (entry) => {
+    const isTwitt = entry.data.type === "twitt";
+    const rendered = isTwitt ? await render(entry) : null;
+    return {
+      entry,
+      isTwitt,
+      Content: rendered ? rendered.Content : null,
+    };
+  })
+);
 ---
 
 <Layout title={HOME.TITLE} description={HOME.DESCRIPTION}>
@@ -30,15 +42,41 @@ const blog = (await getCollection("blog"))
         <section class="animate space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-y-2">
             <h2 class="font-semibold text-black dark:text-white">
-              posts
+              feed
             </h2>
             <Link href="/blog"> ver todos </Link>
           </div>
           <ul class="not-prose flex flex-col gap-4">
             {
-              blog.map((post) => (
+              feed.map(({ entry, isTwitt, Content }) => (
                 <li>
-                  <ArrowCard entry={post} />
+                  {isTwitt && Content ? (
+                    <div class="twitt-card rounded-xl border border-black/15 bg-white/55 p-4 backdrop-blur-md transition-all dark:border-[#8ACE00]/40 dark:bg-[#0c182c]/80">
+                      <div class="mb-2 flex items-center justify-between text-xs opacity-75">
+                        <span class="font-mono font-semibold">@facuarmstrong</span>
+                        <time datetime={entry.data.date.toISOString()}>
+                          {entry.data.date.toLocaleDateString("es-AR", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </time>
+                      </div>
+                      <div class="prose prose-sm max-w-none text-black dark:prose-invert dark:text-[#eef5f0]">
+                        <Content />
+                      </div>
+                      {entry.data.image && (
+                        <img
+                          src={entry.data.image}
+                          alt=""
+                          class="mt-3 max-h-80 w-full rounded-lg border border-black/10 object-cover dark:border-[#8ACE00]/30"
+                          loading="lazy"
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <ArrowCard entry={entry} />
+                  )}
                 </li>
               ))
             }
