@@ -4,7 +4,6 @@ import Container from "@components/Container.astro";
 import { SITE, HOME, SOCIALS } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
-import IpodNowPlaying from "@components/IpodNowPlaying.astro";
 import { getCollection } from "astro:content";
 
 const blog = (await getCollection("blog"))
@@ -20,13 +19,12 @@ const blog = (await getCollection("blog"))
         facuarmstrong
       </h1>
       <div class="space-y-16">
-        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <section>
           <article class="space-y-4">
             <p>
               me gusta escribir boludeces.
             </p>
           </article>
-          <IpodNowPlaying />
         </section>
 
         <section class="animate space-y-6">
