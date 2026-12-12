@@ -13,20 +13,34 @@ const fotosDirectas = (await getCollection("fotos"))
     href: null as string | null,
   }));
 
-// 2. Función para sacar imágenes del contenido Markdown de posts y proyectos
+// 2. Función para sacar imágenes en Markdown (![alt](url)) y HTML (<img src="url">)
 function extraerImagenes(items: any[], baseRuta: string) {
-  const regexImg = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+  const regexMd = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+  const regexHtml = /<img[^>]+src=["']([^"']+)["'][^>]*>/gi;
   const resultado = [];
 
   for (const item of items) {
     if (item.data.draft || !item.body) continue;
+
     let match;
-    while ((match = regexImg.exec(item.body)) !== null) {
+    while ((match = regexMd.exec(item.body)) !== null) {
       const alt = match[1]?.trim();
       const src = match[2]?.trim();
       if (src) {
         resultado.push({
           title: alt || item.data.title,
+          image: src,
+          date: item.data.date,
+          href: `${baseRuta}/${item.id}`,
+        });
+      }
+    }
+
+    while ((match = regexHtml.exec(item.body)) !== null) {
+      const src = match[1]?.trim();
+      if (src && !resultado.some((r) => r.image === src && r.href === `${baseRuta}/${item.id}`)) {
+        resultado.push({
+          title: item.data.title,
           image: src,
           date: item.data.date,
           href: `${baseRuta}/${item.id}`,
