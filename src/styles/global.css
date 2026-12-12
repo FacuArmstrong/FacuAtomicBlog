@@ -147,3 +147,49 @@ pre {
 .copy-code:active {
   @apply scale-90 transition-transform;
 }
+
+/* MODO OSCURO: NEGRO AZULADO + BRILLOS VERDE BRAT */
+html.dark,
+html.dark body {
+  background: radial-gradient(
+    circle at 50% 0%,
+    #0c1a2e 0%,
+    #060b14 55%,
+    #03060c 100%
+  ) !important;
+  color: #eef5f0 !important;
+}
+
+html.dark p,
+html.dark span,
+html.dark li,
+html.dark a {
+  color: #e6f0ec !important;
+}
+
+html.dark a:hover {
+  color: #8ACE00 !important;
+}
+
+html.dark h1 {
+  color: #8ACE00 !important;
+  text-shadow: 0 0 18px rgba(138, 206, 0, 0.45) !important;
+}
+
+html.dark h2,
+html.dark h3 {
+  color: #f4faf6 !important;
+}
+
+html.dark main,
+html.dark header,
+html.dark footer {
+  background: linear-gradient(
+    180deg,
+    rgba(138, 206, 0, 0.12) 0%,
+    rgba(10, 20, 36, 0.72) 22%,
+    rgba(7, 14, 26, 0.82) 100%
+  ) !important;
+  border: 1px solid rgba(138, 206, 0, 0.45) !important;
+  box-shadow:
+    0 10px 36
