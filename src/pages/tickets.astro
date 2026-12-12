@@ -58,9 +58,9 @@ function formatRating(rating: number) {
                     {item.data.title}
                   </h2>
 
-                  {/* Fecha */}
+                  {/* Fecha y hora estilo 25/08/2024 13:50 */}
                   <p class="mt-1 text-[17px] tracking-tight">
-                    {fechaStr}
+                    {fechaStr}{item.data.hora ? ` ${item.data.hora}` : ""}
                   </p>
 
                   {/* Bloque negro secundario estilo FILA:H BUT:13 */}
