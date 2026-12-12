@@ -3,18 +3,17 @@
 
 {/* Contenedor flotante abajo a la derecha */}
 <div id="ipod-floating-root" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
-  {/* Popup del iPod Nano (arranca oculto) */}
+  {/* Popup del reproductor (arranca oculto) */}
   <div
     id="ipod-widget"
     class="hidden w-[224px] origin-bottom-right select-none rounded-[26px] border border-white/80 bg-gradient-to-b from-[#ffffff] via-[#f5f5f7] to-[#e1e1e5] p-3.5 shadow-[0_20px_45px_rgba(0,0,0,0.35),inset_0_2px_4px_rgba(255,255,255,0.95)] transition-all duration-200"
   >
-    {/* Botoncito discreto para cerrar arriba */}
-    <div class="mb-1.5 flex items-center justify-between px-1">
-      <span class="text-[9px] font-bold tracking-widest text-[#8e8e93] uppercase">iPod</span>
+    {/* Botón discreto para cerrar */}
+    <div class="mb-1.5 flex items-center justify-end px-1">
       <button
         id="ipod-close"
         type="button"
-        aria-label="Cerrar iPod"
+        aria-label="Cerrar reproductor"
         class="flex h-4 w-4 items-center justify-center rounded-full bg-[#d1d1d6] text-[10px] font-bold leading-none text-[#3a3a3c] transition hover:bg-[#aeaeb2]"
       >
         ×
@@ -123,7 +122,7 @@
     </div>
     <div class="max-w-[130px] leading-tight">
       <p id="ipod-pill-label" class="text-[9px] font-bold uppercase tracking-wider text-[#0066cc]">
-        ipod
+        ▶ spotify
       </p>
       <p id="ipod-pill-track" class="truncate text-[11px] font-semibold text-[#111]">
         escuchando...
@@ -166,7 +165,6 @@
       };
     }
 
-    // Cerrar si tocan fuera del iPod
     document.addEventListener("click", (e) => {
       if (!widget.classList.contains("hidden") && !root.contains(e.target as Node)) {
         closePopup();
@@ -189,7 +187,6 @@
         const prevEl = document.getElementById("ipod-prev") as HTMLAnchorElement | null;
         const barEl = document.getElementById("ipod-bar");
 
-        // Elementos de la pastilla flotante
         const pillCover = document.getElementById("ipod-pill-cover") as HTMLImageElement | null;
         const pillLabel = document.getElementById("ipod-pill-label");
         const pillTrack = document.getElementById("ipod-pill-track");
@@ -208,19 +205,3 @@
 
         if (prevEl && data.previous) {
           prevEl.textContent = `${data.previous.name} — ${data.previous.artist}`;
-          prevEl.href = data.previous.url;
-        }
-      } catch (e) {
-        console.error("Error cargando Spotify", e);
-      }
-    }
-
-    updateIpod();
-    if (refreshBtn) refreshBtn.onclick = updateIpod;
-    const interval = setInterval(updateIpod, 15000);
-    document.addEventListener("astro:before-swap", () => clearInterval(interval), { once: true });
-  }
-
-  initIpodPopup();
-  document.addEventListener("astro:page-load", initIpodPopup);
-</script>
