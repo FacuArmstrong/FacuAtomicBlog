@@ -1,0 +1,25 @@
+media:
+  input: public/media
+  output: /media
+
+content:
+  - name: blog
+    label: Posts
+    path: src/content/blog
+    type: collection
+    subfolders: true
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: description
+        label: Bajada
+        type: string
+      - name: date
+        label: Fecha
+        type: date
+        required: true
+      - name: body
+        label: Contenido
+        type: rich-text
