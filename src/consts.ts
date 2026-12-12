@@ -1,7 +1,7 @@
 import type { Metadata, Site, Socials } from "@types";
 
 export const SITE: Site = {
-  TITLE: "Blog-de-Facu",
+  TITLE: "Blog de Facu",
   DESCRIPTION: "escribo boludeces en su mayoria",
   EMAIL: "",
   NUM_POSTS_ON_HOMEPAGE: 12,
