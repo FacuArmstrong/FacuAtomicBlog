@@ -83,6 +83,9 @@ content:
         label: Fecha
         type: date
         required: true
+      - name: hora
+        label: Hora (ej. 19:30, opcional)
+        type: string
       - name: draft
         label: Borrador
         type: boolean
