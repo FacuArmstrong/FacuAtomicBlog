@@ -60,3 +60,25 @@ content:
       - name: body
         label: Contenido
         type: rich-text
+
+  - name: fotos
+    label: Fotos
+    path: src/content/fotos
+    type: collection
+    fields:
+      - name: title
+        label: Epígrafe / Título
+        type: string
+        required: true
+      - name: image
+        label: Foto
+        type: image
+        required: true
+      - name: date
+        label: Fecha
+        type: date
+        required: true
+      - name: draft
+        label: Borrador
+        type: boolean
+        default: false
