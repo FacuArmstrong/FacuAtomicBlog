@@ -1,0 +1,43 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+
+const fotos = (await getCollection("fotos"))
+  .filter((f) => !f.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Layout title="Fotos" description="Archivo visual y photo dumps">
+  <Container>
+    <div class="space-y-6">
+      <div class="space-y-1">
+        <h1 class="text-2xl font-bold">fotos</h1>
+        <p class="text-sm opacity-80">archivo visual, flashes y cosas sueltas</p>
+      </div>
+
+      {fotos.length === 0 ? (
+        <p class="text-sm opacity-70">todavía no hay fotos subidas acá.</p>
+      ) : (
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {fotos.map((item) => (
+            <figure class="rounded-2xl border border-white/40 bg-white/25 p-3 shadow-sm backdrop-blur-md transition hover:scale-[1.01]">
+              <img
+                src={item.data.image}
+                alt={item.data.title}
+                loading="lazy"
+                class="aspect-square w-full rounded-xl object-cover"
+              />
+              <figcaption class="mt-2.5 flex items-baseline justify-between gap-2 px-1">
+                <span class="font-medium text-sm">{item.data.title}</span>
+                <span class="text-xs opacity-70 shrink-0">
+                  {item.data.date.toLocaleDateString("es-AR")}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+    </div>
+  </Container>
+</Layout>
