@@ -1,9 +1,10 @@
 ---
-title: comunicado oficial de prensa (nadie me preguntó)
+title: comunicado oficial de prensa (???)
 description: >-
   arrancando esta falopa verde radioactivo porque evidently tenía demasiado
   tiempo libre
 date: 2026-12-12
+draft: false
 ---
 atención medios, paparazzis, marcas de lujo y mis tres amigos que van a entrar acá por compromiso: por medio de la presente queda oficialmente inaugurado este blog.
 
