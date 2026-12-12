@@ -1,12 +1,11 @@
 ---
 ---
 
-{/* Contenedor flotante abajo a la derecha */}
 <div id="ipod-floating-root" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
   {/* Popup del reproductor (arranca oculto) */}
   <div
     id="ipod-widget"
-    class="hidden w-[224px] origin-bottom-right select-none rounded-[26px] border border-white/80 bg-gradient-to-b from-[#ffffff] via-[#f5f5f7] to-[#e1e1e5] p-3.5 shadow-[0_20px_45px_rgba(0,0,0,0.35),inset_0_2px_4px_rgba(255,255,255,0.95)] transition-all duration-200"
+    class="hidden w-[224px] origin-bottom-right select-none rounded-[26px] border border-white/80 bg-gradient-to-b from-[#ffffff] via-[#f5f5f7] to-[#e1e1e5] p-3.5 shadow-[0_20px_45px_rgba(0,0,0,0.35),inset_0_2px_4px_rgba(255,255,255,0.95)]"
   >
     {/* Botón discreto para cerrar */}
     <div class="mb-1.5 flex items-center justify-end px-1">
@@ -14,16 +13,16 @@
         id="ipod-close"
         type="button"
         aria-label="Cerrar reproductor"
-        class="flex h-4 w-4 items-center justify-center rounded-full bg-[#d1d1d6] text-[10px] font-bold leading-none text-[#3a3a3c] transition hover:bg-[#aeaeb2]"
+        class="flex h-4 w-4 items-center justify-center rounded-full !bg-[#d1d1d6] text-[10px] font-bold leading-none !text-[#3a3a3c] transition hover:!bg-[#aeaeb2]"
       >
         ×
       </button>
     </div>
 
-    {/* Pantalla clásica Apple iPod OS */}
-    <div class="overflow-hidden rounded-[6px] border-2 border-[#3a3a3c] bg-white font-sans text-[#111] shadow-inner">
-      <div class="flex items-center justify-between border-b border-[#b8b8bc] bg-gradient-to-b from-[#f7f7f9] to-[#dcdce0] px-2 py-0.5 text-[9.5px] font-semibold text-[#222]">
-        <span id="ipod-status" class="flex items-center gap-1 text-[#0066cc]">
+    {/* Pantalla clásica Apple */}
+    <div class="overflow-hidden rounded-[6px] border-2 border-[#3a3a3c] !bg-white font-sans !text-[#111] shadow-inner">
+      <div class="flex items-center justify-between border-b border-[#b8b8bc] bg-gradient-to-b from-[#f7f7f9] to-[#dcdce0] px-2 py-0.5 text-[9.5px] font-semibold">
+        <span id="ipod-status" class="flex items-center gap-1 !text-[#0066cc]">
           ▶ Now Playing
         </span>
         <div class="flex items-center">
@@ -41,7 +40,7 @@
           target="_blank"
           rel="noopener noreferrer"
           title="Abrir en Spotify"
-          class="group flex items-center gap-2"
+          class="flex items-center gap-2 !bg-transparent !shadow-none !border-0"
         >
           <div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-[2px] border border-black/15 shadow-sm">
             <img
@@ -54,7 +53,7 @@
           </div>
 
           <div class="min-w-0 flex-1 leading-tight">
-            <p id="ipod-track" class="truncate text-[11.5px] font-bold tracking-tight !text-[#000] group-hover:underline">
+            <p id="ipod-track" class="truncate text-[11.5px] font-bold tracking-tight !text-[#000] hover:underline">
               ---
             </p>
             <p id="ipod-artist" class="mt-0.5 truncate text-[10px] font-medium !text-[#555]">
@@ -80,7 +79,7 @@
             href="https://open.spotify.com"
             target="_blank"
             rel="noopener noreferrer"
-            class="hover:underline"
+            class="!text-[#666] hover:underline"
           >
             ---
           </a>
@@ -90,10 +89,10 @@
 
     {/* Click Wheel clásica */}
     <div class="relative mx-auto mt-4 flex h-[126px] w-[126px] items-center justify-center rounded-full border border-[#c8c8cc] bg-gradient-to-b from-[#e6e6ea] to-[#f4f4f6] shadow-[inset_0_1px_4px_rgba(0,0,0,0.12)]">
-      <span class="absolute top-2 text-[9px] font-bold tracking-widest text-[#7c7c80]">MENU</span>
-      <span class="absolute left-2.5 text-[10px] font-bold text-[#7c7c80]">⏮</span>
-      <span class="absolute right-2.5 text-[10px] font-bold text-[#7c7c80]">⏭</span>
-      <span class="absolute bottom-2 text-[10px] font-bold text-[#7c7c80]">⏯</span>
+      <span class="absolute top-2 text-[9px] font-bold tracking-widest !text-[#7c7c80]">MENU</span>
+      <span class="absolute left-2.5 text-[10px] font-bold !text-[#7c7c80]">⏮</span>
+      <span class="absolute right-2.5 text-[10px] font-bold !text-[#7c7c80]">⏭</span>
+      <span class="absolute bottom-2 text-[10px] font-bold !text-[#7c7c80]">⏯</span>
 
       <button
         id="ipod-refresh"
@@ -104,13 +103,13 @@
     </div>
   </div>
 
-  {/* Pastilla / Botón disparador flotante */}
+  {/* Pastilla flotante */}
   <button
     id="ipod-toggle"
     type="button"
     aria-expanded="false"
     aria-controls="ipod-widget"
-    class="group flex items-center gap-2.5 rounded-full border border-white/80 bg-gradient-to-b from-[#ffffff] to-[#e9e9ed] py-1.5 pl-2 pr-3.5 text-left shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition hover:scale-105 active:scale-95"
+    class="flex items-center gap-2.5 rounded-full border border-white/80 bg-gradient-to-b from-[#ffffff] to-[#e9e9ed] py-1.5 pl-2 pr-3.5 text-left shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition hover:scale-105 active:scale-95"
   >
     <div class="relative h-7 w-7 shrink-0 overflow-hidden rounded-full border border-black/15">
       <img
@@ -121,10 +120,10 @@
       />
     </div>
     <div class="max-w-[130px] leading-tight">
-      <p id="ipod-pill-label" class="text-[9px] font-bold uppercase tracking-wider text-[#0066cc]">
+      <p id="ipod-pill-label" class="text-[9px] font-bold uppercase tracking-wider !text-[#0066cc]">
         ▶ spotify
       </p>
-      <p id="ipod-pill-track" class="truncate text-[11px] font-semibold text-[#111]">
+      <p id="ipod-pill-track" class="truncate text-[11px] font-semibold !text-[#111]">
         escuchando...
       </p>
     </div>
@@ -205,3 +204,19 @@
 
         if (prevEl && data.previous) {
           prevEl.textContent = `${data.previous.name} — ${data.previous.artist}`;
+          prevEl.href = data.previous.url;
+        }
+      } catch (e) {
+        console.error("Error cargando Spotify", e);
+      }
+    }
+
+    updateIpod();
+    if (refreshBtn) refreshBtn.onclick = updateIpod;
+    const interval = setInterval(updateIpod, 15000);
+    document.addEventListener("astro:before-swap", () => clearInterval(interval), { once: true });
+  }
+
+  initIpodPopup();
+  document.addEventListener("astro:page-load", initIpodPopup);
+</script>
