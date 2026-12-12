@@ -26,8 +26,7 @@ function renderStars(rating: number) {
         <p class="text-sm opacity-70">todavía no imprimiste ningún ticket.</p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-          {tickets.map((item, idx) => {
-            const numSerie = String(tickets.length - idx).padStart(4, "0");
+          {tickets.map((item) => {
             const fechaStr = item.data.date.toLocaleDateString("es-AR", {
               day: "2-digit",
               month: "2-digit",
@@ -35,7 +34,7 @@ function renderStars(rating: number) {
             });
             return (
               <article class="ticket-paper mx-auto w-full max-w-[310px] text-[#181818] shadow-lg transition-transform duration-200 hover:-translate-y-1">
-                <div class="px-5 pt-6 pb-4">
+                <div class="px-5 pt-6 pb-3">
                   <p class="text-[13px] tracking-tight uppercase leading-tight">
                     TALON ESPECTADOR
                   </p>
@@ -43,50 +42,42 @@ function renderStars(rating: number) {
                     {item.data.cine}
                   </p>
 
-                  {/* Bloque negro gigante estilo SALA 3 */}
-                  <div class="ticket-banner my-1.5 flex items-center justify-center bg-[#181818] px-2 py-1 text-[#f3f2ee]">
-                    <span class="text-2xl font-black tracking-widest uppercase">
-                      {renderStars(item.data.rating)} {item.data.rating.toFixed(1)}
+                  {/* Bloque negro grande con la Sala igual al original */}
+                  <div class="ticket-banner my-1.5 flex items-center justify-center bg-[#181818] px-2 py-1">
+                    <span class="text-2xl font-black tracking-widest uppercase text-[#f4f3ef]">
+                      {item.data.sala || "SALA 01"}
                     </span>
                   </div>
 
                   {/* Título de la película */}
-                  <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight">
+                  <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight text-[#181818]">
                     {item.data.title}
                   </h2>
 
-                  {/* Fecha y sala */}
+                  {/* Fecha */}
                   <p class="mt-1 text-[17px] tracking-tight">
-                    {fechaStr} {item.data.sala ? `// ${item.data.sala}` : ""}
+                    {fechaStr}
                   </p>
 
                   {/* Bloque negro secundario estilo FILA:H BUT:13 */}
-                  <div class="mt-1.5 inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider text-[#f3f2ee]">
-                    {item.data.asiento || "LETTERBOXD LOG"}
+                  <div class="mt-1.5 inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider text-[#f4f3ef]">
+                    {item.data.asiento || "FILA:A BUT:01"}
                   </div>
 
-                  {/* Mini reseña ácida */}
-                  <p class="mt-2.5 text-[13px] leading-snug border-l-2 border-[#181818] pl-2">
-                    "{item.data.review}"
+                  {/* Puntaje con estrellas donde iba el precio */}
+                  <p class="mt-1.5 text-[17px] font-bold tracking-tight">
+                    {renderStars(item.data.rating)} {item.data.rating.toFixed(1)}/5
                   </p>
                 </div>
 
                 {/* Línea punteada de corte */}
                 <div class="border-t border-dashed border-[#181818]/70 my-1" />
 
-                {/* Pie técnico tipo recibo Cinemark */}
-                <div class="px-5 pt-2 pb-6 text-[11px] leading-[1.35] opacity-90">
-                  <p>BOC:</p>
-                  <p>10303026{numSerie}IA{numSerie}</p>
-                  <p>Trans:04528137/{numSerie}</p>
-                  <p>{fechaStr} // @facuarmstrong</p>
-                  <p>UserID: -32645</p>
-                  <p class="mt-1.5 text-[16px] tracking-tighter lowercase">
-                    cine fan // atomic
+                {/* Reseña debajo de la línea punteada, sin datos de transacción */}
+                <div class="px-5 pt-2.5 pb-6">
+                  <p class="text-[13.5px] leading-snug">
+                    "{item.data.review}"
                   </p>
-                  <p>Caballito, CABA</p>
-                  <p>COD.INCAA: {numSerie}</p>
-                  <p>CE: 600-586</p>
                 </div>
               </article>
             );
