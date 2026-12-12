@@ -16,10 +16,47 @@ content:
       - name: description
         label: Bajada
         type: string
+        required: true
       - name: date
         label: Fecha
         type: date
         required: true
+      - name: draft
+        label: Borrador
+        type: boolean
+        default: false
+      - name: body
+        label: Contenido
+        type: rich-text
+
+  - name: projects
+    label: Proyectos
+    path: src/content/projects
+    type: collection
+    subfolders: true
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: description
+        label: Descripción
+        type: string
+        required: true
+      - name: date
+        label: Fecha
+        type: date
+        required: true
+      - name: draft
+        label: Borrador
+        type: boolean
+        default: false
+      - name: demoURL
+        label: Link de demo (opcional)
+        type: string
+      - name: repoURL
+        label: Link de GitHub/repo (opcional)
+        type: string
       - name: body
         label: Contenido
         type: rich-text
