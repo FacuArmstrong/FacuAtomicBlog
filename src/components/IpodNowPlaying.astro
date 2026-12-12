@@ -1,0 +1,128 @@
+---
+---
+
+<div
+  id="ipod-widget"
+  class="mx-auto w-[216px] select-none rounded-[26px] border border-white/80 bg-gradient-to-b from-[#ffffff] via-[#f5f5f7] to-[#e1e1e5] p-3.5 shadow-[0_14px_30px_rgba(0,0,0,0.22),inset_0_2px_4px_rgba(255,255,255,0.95)]"
+>
+  <div class="overflow-hidden rounded-[6px] border-2 border-[#3a3a3c] bg-white font-sans text-[#111] shadow-inner">
+    <div class="flex items-center justify-between border-b border-[#b8b8bc] bg-gradient-to-b from-[#f7f7f9] to-[#dcdce0] px-2 py-0.5 text-[9.5px] font-semibold text-[#222]">
+      <span id="ipod-status" class="flex items-center gap-1 text-[#0066cc]">
+        ▶ Now Playing
+      </span>
+      <div class="flex items-center">
+        <div class="h-[9px] w-[17px] rounded-[2px] border border-[#555] bg-white p-[1px]">
+          <div class="h-full w-full rounded-[1px] bg-gradient-to-b from-[#8ce64c] to-[#4cb814]"></div>
+        </div>
+        <div class="h-[4px] w-[1.5px] rounded-r-[1px] bg-[#555]"></div>
+      </div>
+    </div>
+
+    <div class="p-2">
+      <a
+        id="ipod-now-link"
+        href="https://open.spotify.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Abrir en Spotify"
+        class="group flex items-center gap-2"
+      >
+        <div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-[2px] border border-black/15 shadow-sm">
+          <img
+            id="ipod-cover"
+            src="https://placehold.co/64x64/e5e5ea/666666?text=♪"
+            alt="Portada"
+            class="h-full w-full object-cover"
+          />
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/35"></div>
+        </div>
+
+        <div class="min-w-0 flex-1 leading-tight">
+          <p id="ipod-track" class="truncate text-[11.5px] font-bold tracking-tight !text-[#000] group-hover:underline">
+            ---
+          </p>
+          <p id="ipod-artist" class="mt-0.5 truncate text-[10px] font-medium !text-[#555]">
+            conectando...
+          </p>
+          <p id="ipod-album" class="mt-0.5 truncate text-[9px] !text-[#888]">
+            Spotify
+          </p>
+        </div>
+      </a>
+
+      <div class="mt-2 h-[6px] w-full overflow-hidden rounded-full border border-[#a5b8cc] bg-gradient-to-b from-[#e4ecf5] to-[#ffffff] p-[0.5px]">
+        <div
+          id="ipod-bar"
+          class="h-full w-2/3 rounded-full bg-gradient-to-b from-[#7cc4ff] via-[#2b8cff] to-[#1a6ed8] transition-all duration-500"
+        ></div>
+      </div>
+
+      <div class="mt-1.5 truncate border-t border-[#e5e5ea] pt-1 text-[9px] leading-tight !text-[#666]">
+        <span class="font-semibold !text-[#333]">Antes: </span>
+        <a
+          id="ipod-prev"
+          href="https://open.spotify.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:underline"
+        >
+          ---
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="relative mx-auto mt-4 flex h-[128px] w-[128px] items-center justify-center rounded-full border border-[#c8c8cc] bg-gradient-to-b from-[#e6e6ea] to-[#f4f4f6] shadow-[inset_0_1px_4px_rgba(0,0,0,0.12)]">
+    <span class="absolute top-2 text-[9px] font-bold tracking-widest text-[#7c7c80]">MENU</span>
+    <span class="absolute left-2.5 text-[10px] font-bold text-[#7c7c80]">⏮</span>
+    <span class="absolute right-2.5 text-[10px] font-bold text-[#7c7c80]">⏭</span>
+    <span class="absolute bottom-2 text-[10px] font-bold text-[#7c7c80]">⏯</span>
+
+    <button
+      id="ipod-refresh"
+      type="button"
+      title="Actualizar canción"
+      class="h-[44px] w-[44px] rounded-full border border-[#d0d0d4] bg-gradient-to-b from-[#ffffff] to-[#ececee] shadow-sm transition active:scale-95"
+    ></button>
+  </div>
+</div>
+
+<script>
+  async function updateIpod() {
+    try {
+      const res = await fetch("/api/spotify");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.current) return;
+
+      const statusEl = document.getElementById("ipod-status");
+      const trackEl = document.getElementById("ipod-track");
+      const artistEl = document.getElementById("ipod-artist");
+      const albumEl = document.getElementById("ipod-album");
+      const coverEl = document.getElementById("ipod-cover") as HTMLImageElement | null;
+      const linkEl = document.getElementById("ipod-now-link") as HTMLAnchorElement | null;
+      const prevEl = document.getElementById("ipod-prev") as HTMLAnchorElement | null;
+      const barEl = document.getElementById("ipod-bar");
+
+      if (statusEl) statusEl.textContent = data.isPlaying ? "▶ Now Playing" : "⏸ Last Played";
+      if (trackEl) trackEl.textContent = data.current.name;
+      if (artistEl) artistEl.textContent = data.current.artist;
+      if (albumEl) albumEl.textContent = data.current.album;
+      if (linkEl) linkEl.href = data.current.url;
+      if (coverEl && data.current.cover) coverEl.src = data.current.cover;
+      if (barEl) barEl.style.width = data.isPlaying ? "68%" : "100%";
+
+      if (prevEl && data.previous) {
+        prevEl.textContent = `${data.previous.name} — ${data.previous.artist}`;
+        prevEl.href = data.previous.url;
+      }
+    } catch (e) {
+      console.error("Error cargando Spotify", e);
+    }
+  }
+
+  updateIpod();
+  setInterval(updateIpod, 15000);
+  document.getElementById("ipod-refresh")?.addEventListener("click", updateIpod);
+  document.addEventListener("astro:page-load", updateIpod);
+</script>
