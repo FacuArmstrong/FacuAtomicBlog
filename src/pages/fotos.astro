@@ -13,7 +13,7 @@ const fotosDirectas = (await getCollection("fotos"))
     href: null as string | null,
   }));
 
-// 2. Función para sacar imágenes en Markdown (con o sin <...>) y HTML
+// 2. Función para sacar imágenes de los posts
 function extraerImagenes(items: any[], baseRuta: string) {
   const regexMd = /!\[([^\]]*)\]\((?:<([^>]+)>|([^)\s]+))(?:\s+"[^"]*")?\)/g;
   const regexHtml = /<img[^>]+src=["']([^"']+)["'][^>]*>/gi;
@@ -52,10 +52,9 @@ function extraerImagenes(items: any[], baseRuta: string) {
 }
 
 const fotosPosts = extraerImagenes(await getCollection("blog"), "/blog");
-const fotosProyectos = extraerImagenes(await getCollection("projects"), "/projects");
 
 // 3. Juntamos todo y ordenamos de más nueva a más vieja
-const todasLasFotos = [...fotosDirectas, ...fotosPosts, ...fotosProyectos].sort(
+const todasLasFotos = [...fotosDirectas, ...fotosPosts].sort(
   (a, b) => b.date.valueOf() - a.date.valueOf()
 );
 ---
