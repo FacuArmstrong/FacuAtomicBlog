@@ -176,4 +176,71 @@ html.dark footer {
 html.dark ul.not-prose li a,
 html.dark a.group {
   background: linear-gradient(180deg, rgba(138, 206, 0, 0.16) 0%, rgba(12, 24, 44, 0.78) 48%, rgba(8, 17, 32, 0.9) 100%) !important;
-  border: 1px solid rgba(138, 20
+  border: 1px solid rgba(138, 206, 0, 0.4) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(138, 206, 0, 0.5) !important;
+}
+
+html.dark ul.not-prose li a:hover,
+html.dark a.group:hover {
+  background: #8ACE00 !important;
+  border-color: #b8ff29 !important;
+  box-shadow: 0 0 24px rgba(138, 206, 0, 0.55) !important;
+}
+
+html.dark ul.not-prose li a:hover *,
+html.dark a.group:hover * {
+  color: #000000 !important;
+}
+
+html.dark footer button {
+  color: #e6f0ec !important;
+  border-color: rgba(138, 206, 0, 0.35) !important;
+}
+
+html.dark footer button:hover {
+  background: rgba(138, 206, 0, 0.22) !important;
+  color: #8ACE00 !important;
+}
+
+html.dark .commentbox,
+html.dark #cusdis_thread {
+  background: linear-gradient(180deg, rgba(138, 206, 0, 0.12) 0%, rgba(9, 18, 34, 0.8) 100%) !important;
+  border: 1px solid rgba(138, 206, 0, 0.42) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(138, 206, 0, 0.45) !important;
+  color: #eef5f0 !important;
+}
+
+html.dark .commentbox *,
+html.dark #cusdis_thread * {
+  color: #eef5f0 !important;
+}
+
+html.dark .commentbox textarea,
+html.dark .commentbox input {
+  background: rgba(5, 11, 22, 0.85) !important;
+  border: 1px solid rgba(138, 206, 0, 0.35) !important;
+  color: #ffffff !important;
+}
+
+html.dark .commentbox button {
+  background: linear-gradient(180deg, rgba(138, 206, 0, 0.35) 0%, rgba(138, 206, 0, 0.15) 100%) !important;
+  border: 1px solid #8ACE00 !important;
+  color: #8ACE00 !important;
+  box-shadow: 0 0 12px rgba(138, 206, 0, 0.25) !important;
+}
+
+html.dark .commentbox button:hover {
+  background: #8ACE00 !important;
+  color: #000000 !important;
+}
+
+html.dark .ticket-paper,
+html.dark .ticket-paper p,
+html.dark .ticket-paper h2 {
+  color: #181818 !important;
+}
+
+html.dark .ticket-paper .ticket-banner span,
+html.dark .ticket-paper .inline-block {
+  color: #f4f3ef !important;
+}
