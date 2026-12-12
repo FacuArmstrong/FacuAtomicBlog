@@ -13,18 +13,6 @@ const blog = defineCollection({
   }),
 });
 
-const projects = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: "./src/content/projects" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    draft: z.boolean().optional(),
-    demoURL: z.string().optional(),
-    repoURL: z.string().optional(),
-  }),
-});
-
 const fotos = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: "./src/content/fotos" }),
   schema: z.object({
@@ -49,4 +37,4 @@ const tickets = defineCollection({
   }),
 });
 
-export const collections = { blog, projects, fotos, tickets };
+export const collections = { blog, fotos, tickets };
