@@ -24,24 +24,19 @@ const { title, description } = Astro.props;
       rel="stylesheet"
     />
     <style is:global>
-      :root {
-        --brat-green: #8ACE00;
-        --aero-blue: #00A8E8;
-        --aero-cyan: #72EFDD;
-      }
-
       html,
       body {
         font-family: "Archivo Narrow", Arial, sans-serif !important;
         letter-spacing: -0.02em;
-        background: radial-gradient(circle at 15% 15%, #b8f2e6 0%, transparent 45%),
-          radial-gradient(circle at 85% 85%, #8ACE00 0%, transparent 48%),
-          linear-gradient(180deg, #38b6ff 0%, #90e0ef 50%, #e0fbfc 100%) fixed !important;
-        color: #081c15 !important;
+        background: #8ACE00 !important;
+        color: #000000 !important;
         min-height: 100vh;
       }
 
-      /* Título principal estilo Brat */
+      p, span, li, a {
+        color: #000000 !important;
+      }
+
       h1 {
         font-family: "Archivo Narrow", Arial, sans-serif !important;
         font-weight: 700 !important;
@@ -50,25 +45,24 @@ const { title, description } = Astro.props;
         text-transform: lowercase;
         filter: blur(0.45px);
         color: #000000 !important;
-        text-shadow: 0 2px 12px rgba(255, 255, 255, 0.9);
       }
 
       h2, h3 {
-        color: #003566 !important;
+        color: #000000 !important;
         font-weight: 700 !important;
       }
 
-      /* Paneles estilo vidrio Frutiger Aero */
+      /* Paneles estilo vidrio Frutiger Aero sobre el verde Brat */
       main,
       header,
       footer {
         background: rgba(255, 255, 255, 0.45) !important;
-        backdrop-filter: blur(16px) saturate(165%) !important;
-        -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+        backdrop-filter: blur(16px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
         border: 1px solid rgba(255, 255, 255, 0.85) !important;
         border-radius: 24px !important;
         box-shadow:
-          0 8px 32px rgba(0, 119, 182, 0.16),
+          0 8px 32px rgba(0, 0, 0, 0.12),
           inset 0 2px 4px rgba(255, 255, 255, 0.95) !important;
       }
 
@@ -78,31 +72,29 @@ const { title, description } = Astro.props;
         padding: 2rem !important;
       }
 
-      /* Tarjetas de posts con brillo acuático y hover verde Brat */
+      /* Tarjetas de posts estilo Aero */
       ul.not-prose li a,
       a.group {
         background: linear-gradient(
           180deg,
-          rgba(255, 255, 255, 0.9) 0%,
-          rgba(255, 255, 255, 0.4) 50%,
-          rgba(202, 240, 248, 0.55) 100%
+          rgba(255, 255, 255, 0.92) 0%,
+          rgba(255, 255, 255, 0.45) 50%,
+          rgba(220, 255, 180, 0.6) 100%
         ) !important;
         border: 1px solid rgba(255, 255, 255, 0.95) !important;
         border-radius: 16px !important;
         box-shadow:
-          0 4px 12px rgba(0, 168, 232, 0.14),
+          0 4px 12px rgba(0, 0, 0, 0.08),
           inset 0 1px 1px #ffffff !important;
-        color: #0b132b !important;
-        transition: all 0.22s ease !important;
+        transition: all 0.2s ease !important;
       }
 
       ul.not-prose li a:hover,
       a.group:hover {
         background: #8ACE00 !important;
-        color: #000000 !important;
         filter: blur(0.35px);
         transform: translateY(-2px);
-        box-shadow: 0 8px 22px rgba(138, 206, 0, 0.55) !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2) !important;
       }
     </style>
   </head>
