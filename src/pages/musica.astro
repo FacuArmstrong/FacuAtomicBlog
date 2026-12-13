@@ -95,13 +95,13 @@ function normalizeAsset(raw?: string): string {
               <div class="cd-plastic-sheen" aria-hidden="true" />
               <div class="relative z-10 flex items-center justify-between gap-2 border-b border-white/20 pb-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider">
                 <span class="cd-accent truncate">LIBRITO</span>
-                <span class="text-white shrink-0" data-cd-rating></span>
+                <span class="cd-rating-text shrink-0" data-cd-rating></span>
               </div>
 
-              <h2 class="relative z-10 mt-2.5 text-xs sm:text-base font-black uppercase leading-snug text-white" data-cd-title></h2>
-              <p class="relative z-10 mt-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-[#bae6fd]" data-cd-artist></p>
+              <h2 class="cd-title-text relative z-10 mt-2.5 text-xs sm:text-base font-black uppercase leading-snug" data-cd-title></h2>
+              <p class="cd-artist-text relative z-10 mt-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wide" data-cd-artist></p>
 
-              <p class="cd-review-scroll relative z-10 mt-3 text-[11.5px] sm:text-[13.5px] leading-relaxed text-white" data-cd-review></p>
+              <p class="cd-review-scroll relative z-10 mt-3 text-[11.5px] sm:text-[13.5px] leading-relaxed" data-cd-review></p>
 
               <div class="relative z-10 mt-auto flex items-center justify-end border-t border-white/20 pt-2 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
                 <span class="cd-accent">[ CERRAR ]</span>
@@ -111,7 +111,7 @@ function normalizeAsset(raw?: string): string {
             {/* BANDEJA CON EL CD CIRCULAR PLASTIFICADO */}
             <div class="cd-disc-tray">
               <div class="cd-plastic-sheen" aria-hidden="true" />
-              <span class="relative z-10 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-white">
+              <span class="cd-tray-label relative z-10 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">
                 DISCO · SPOTIFY
               </span>
 
@@ -528,6 +528,34 @@ function normalizeAsset(raw?: string): string {
     box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
   }
 
+  /* Colores fijos de alto contraste en modo claro y oscuro */
+  .cd-title-text,
+  .cd-rating-text,
+  .cd-tray-label {
+    color: #ffffff !important;
+    opacity: 1 !important;
+  }
+
+  .cd-artist-text,
+  .cd-accent {
+    color: #bae6fd !important;
+    opacity: 1 !important;
+  }
+
+  .cd-review-scroll {
+    color: #f1f5f9 !important;
+    opacity: 1 !important;
+    overflow-y: auto;
+    max-height: 115px;
+    word-break: break-word;
+  }
+
+  @media (min-width: 640px) {
+    .cd-review-scroll {
+      max-height: 145px;
+    }
+  }
+
   .cd-disc-spinner {
     animation: spinCdDisc 9s linear infinite;
     animation-play-state: paused;
@@ -654,23 +682,6 @@ function normalizeAsset(raw?: string): string {
     color: #e0f2fe !important;
     background-color: rgba(7, 11, 20, 0.85) !important;
     border: 1px solid rgba(224, 242, 254, 0.45);
-  }
-
-  .cd-review-scroll {
-    overflow-y: auto;
-    max-height: 115px;
-    word-break: break-word;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-  }
-
-  @media (min-width: 640px) {
-    .cd-review-scroll {
-      max-height: 145px;
-    }
-  }
-
-  .cd-accent {
-    color: #bae6fd !important;
   }
 
   .cd-action-btn {
