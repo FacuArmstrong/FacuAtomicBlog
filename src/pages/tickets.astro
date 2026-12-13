@@ -52,7 +52,7 @@ function formatRating(rating: number) {
                   <div class="case-stage relative z-10 overflow-hidden rounded-[8px] bg-[#0a0d14] !text-white">
                     {/* INTERIOR DE LA CAJA (se ve al abrir la tapa) */}
                     <div class="case-interior absolute inset-0 flex flex-col justify-between p-3.5 !text-white">
-                      {/* Disco Blu-ray arriba */}
+                      {/* Disco DVD arriba */}
                       <div class="flex flex-col items-center pt-1">
                         <div class="dvd-disc relative flex h-36 w-36 items-center justify-center rounded-full">
                           {item.data.poster && (
@@ -68,7 +68,7 @@ function formatRating(rating: number) {
                             <div class="h-4 w-4 rounded-full border border-white/60 bg-[#0b1220]" />
                           </div>
                           <span class="dvd-disc-badge absolute bottom-3 z-10 rounded bg-black/70 px-1.5 py-0.5 text-[7px] font-bold tracking-widest uppercase !text-white">
-                            BLU-RAY
+                            DVD VIDEO
                           </span>
                         </div>
                       </div>
@@ -76,7 +76,7 @@ function formatRating(rating: number) {
                       {/* Librito / Insert con la reseña */}
                       <div class="case-booklet relative z-10 rounded-md border border-white/15 bg-[#101624]/95 p-3 !text-white">
                         <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-1 text-[9px] uppercase tracking-wider">
-                          <span class="!text-[#9be7ff]">{item.data.formato || "HOME EDITION"}</span>
+                          <span class="!text-[#9be7ff]">{item.data.formato || "DVD EDITION"}</span>
                           <span class="!text-white">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
                         </div>
                         <h3 class="mt-1.5 text-sm font-black uppercase leading-tight !text-white">
@@ -97,61 +97,13 @@ function formatRating(rating: number) {
                     {/* TAPA FRONTAL (gira hacia la izquierda al abrir) */}
                     <div class="case-front-cover relative z-20 bg-[#0e1118] !text-white">
                       <div class="case-top-band px-3 pt-2 pb-2 !text-white">
-                        <div class="flex flex-col items-center justify-center pb-1.5 !text-white">
-                          <svg
-                            viewBox="0 0 180 42"
-                            class="h-8 w-auto !text-white"
-                            role="img"
-                            aria-label="Blu-ray Disc"
-                          >
-                            <path
-                              d="M66 13.5c13-6.2 35-6.8 53 0.5 7.5 3.1 11.5 7.2 10.5 10.8"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2.6"
-                              stroke-linecap="round"
-                            />
-                            <path
-                              d="M72 15.5c11-4.6 28-5.1 42 0.4 5.5 2.2 8.2 5 7.5 7.6"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="1.6"
-                              stroke-linecap="round"
-                              opacity="0.85"
-                            />
-                            <text
-                              x="141"
-                              y="20"
-                              fill="currentColor"
-                              font-family="Arial, sans-serif"
-                              font-size="4.5"
-                              font-weight="700"
-                            >
-                              TM
-                            </text>
-                            <text
-                              x="90"
-                              y="31"
-                              text-anchor="middle"
-                              fill="currentColor"
-                              font-family="Arial Black, Impact, sans-serif"
-                              font-size="14.5"
-                              font-weight="900"
-                              font-style="italic"
-                              letter-spacing="-0.2"
-                            >
-                              Blu-ray Disc
-                            </text>
-                          </svg>
-                        </div>
-
-                        <div class="flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[9px] font-bold tracking-[0.16em] uppercase">
+                        <div class="flex items-center justify-between gap-2 text-[9px] font-bold tracking-[0.16em] uppercase">
                           <span class="!text-white">{item.data.cine || "CASA"}</span>
                           <span class="!text-white">{fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}</span>
                         </div>
-                        <div class="mt-1 flex items-center justify-between gap-2 pt-0.5 text-[10px] font-black tracking-[0.14em] uppercase">
+                        <div class="mt-1 flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[10px] font-black tracking-[0.14em] uppercase">
                           <span class="case-format-label truncate !text-[#9be7ff]">
-                            {item.data.formato || "HOME EDITION"}
+                            {item.data.formato || "DVD EDITION"}
                           </span>
                           <span class="shrink-0 rounded bg-white/15 px-1.5 py-0.5 text-[9px] !text-white">
                             {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
@@ -159,7 +111,8 @@ function formatRating(rating: number) {
                         </div>
                       </div>
 
-                      <div class="relative aspect-[3/4.2] w-full overflow-hidden bg-[#141822]">
+                      {/* Proporción clásica de caja DVD (135mm x 190mm) */}
+                      <div class="relative aspect-[135/190] w-full overflow-hidden bg-[#141822]">
                         {item.data.poster ? (
                           <img
                             src={item.data.poster}
@@ -363,8 +316,7 @@ function formatRating(rating: number) {
   }
 
   .case-top-band,
-  .case-top-band span,
-  .case-top-band svg {
+  .case-top-band span {
     color: #ffffff;
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
   }
@@ -413,4 +365,4 @@ function formatRating(rating: number) {
       #2b2b2b 4px
     );
   }
-</style> 
+</style>
