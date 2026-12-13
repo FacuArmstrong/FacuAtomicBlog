@@ -154,13 +154,13 @@ function formatRating(rating: number) {
               >
                 <div class="ticket-flip-card relative w-full">
                   {/* FRENTE: TALÓN DE CINE */}
-                  <article class="ticket-face ticket-front ticket-paper w-full text-[#181818] shadow-lg">
-                    <div class="px-5 pt-6 pb-3">
-                      <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight">
-                        <span>TALON ESPECTADOR</span>
-                        <span class="opacity-70">{ticketCode}</span>
+                  <article class="ticket-face ticket-front ticket-paper w-full !text-[#181818] shadow-lg">
+                    <div class="px-5 pt-6 pb-3 !text-[#181818]">
+                      <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight !text-[#181818]">
+                        <span class="!text-[#181818]">TALON ESPECTADOR</span>
+                        <span class="!text-[#181818]/75">{ticketCode}</span>
                       </div>
-                      <p class="text-[13px] leading-tight mb-1.5">
+                      <p class="text-[13px] leading-tight mb-1.5 !text-[#181818]">
                         {item.data.cine}
                       </p>
 
@@ -174,28 +174,23 @@ function formatRating(rating: number) {
                         {item.data.title}
                       </h2>
 
-                      <p class="mt-1 text-[17px] tracking-tight">
+                      <p class="mt-1 text-[17px] tracking-tight !text-[#181818]">
                         {fechaStr}{item.data.hora ? ` ${item.data.hora}` : ""}
                       </p>
 
-                      <div class="mt-1.5 flex items-center justify-between gap-2">
-                        <div class="inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
-                          {item.data.asiento || "FILA:A BUT:01"}
-                        </div>
-                        <span class="rounded border border-[#181818]/40 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                          [ GIRAR ]
-                        </span>
+                      <div class="mt-1.5 inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
+                        {item.data.asiento || "FILA:A BUT:01"}
                       </div>
 
-                      <p class="mt-1.5 text-[17px] font-bold tracking-tight">
+                      <p class="mt-1.5 text-[17px] font-bold tracking-tight !text-[#181818]">
                         {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
                       </p>
                     </div>
 
                     <div class="border-t border-dashed border-[#181818]/70 my-1" />
 
-                    <div class="px-5 pt-2.5 pb-6">
-                      <p class="text-[13.5px] leading-snug">
+                    <div class="px-5 pt-2.5 pb-6 !text-[#181818]">
+                      <p class="text-[13.5px] leading-snug !text-[#181818]">
                         "{item.data.review}"
                       </p>
                     </div>
@@ -438,7 +433,6 @@ function formatRating(rating: number) {
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
   }
 
-  /* Salto + giro 3D del ticket */
   .ticket-flip-scene {
     perspective: 1200px;
     transition: transform 0.2s ease;
@@ -470,6 +464,7 @@ function formatRating(rating: number) {
     background:
       linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(235, 233, 226, 0.9) 50%, rgba(248, 247, 243, 0.95) 100%),
       #f4f3ef;
+    color: #181818;
     position: relative;
     clip-path: polygon(
       0% 0%, 100% 0%, 100% calc(100% - 6px),
@@ -483,6 +478,18 @@ function formatRating(rating: number) {
       13% 100%, 10% calc(100% - 6px), 7% 100%, 4% calc(100% - 6px),
       0% 100%
     );
+  }
+
+  .ticket-paper,
+  .ticket-paper p,
+  .ticket-paper span,
+  .ticket-paper h2 {
+    color: #181818;
+  }
+
+  .ticket-banner span,
+  .ticket-paper .bg-\[\#181818\] {
+    color: #f4f3ef;
   }
 
   .ticket-banner {
