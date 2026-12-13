@@ -24,13 +24,19 @@ interface UnifiedFeedItem {
 }
 
 function normalizeAssetPath(raw?: string): string | undefined {
-  if (!raw) return undefined;
+  if (!raw || typeof raw !== "string") return undefined;
   return raw.startsWith("public/") ? `/${raw.slice("public/".length)}` : raw;
 }
 
+function parseDateSafe(raw: any): Date | null {
+  if (!raw) return null;
+  const d = raw instanceof Date ? raw : new Date(raw);
+  return Number.isNaN(d.valueOf()) ? null : d;
+}
+
 function getDateTimeValue(rawDate: any, horaStr?: string): number {
-  const baseDate = new Date(rawDate);
-  if (Number.isNaN(baseDate.valueOf())) return NaN;
+  const baseDate = parseDateSafe(rawDate);
+  if (!baseDate) return NaN;
 
   if (typeof horaStr === "string") {
     const match = horaStr.trim().match(/^(\d{1,2}):(\d{2})$/);
@@ -44,42 +50,46 @@ function getDateTimeValue(rawDate: any, horaStr?: string): number {
   return baseDate.valueOf();
 }
 
-const blogEntries = (await getCollection("blog")).filter((post) => !post.data.draft);
+const allItems: UnifiedFeedItem[] = [];
 
-const enrichedBlog: UnifiedFeedItem[] = await Promise.all(
-  blogEntries.map(async (entry) => {
-    const isTwitt = entry.data.type === "twitt";
-    const rendered = isTwitt ? await render(entry) : null;
-    const plainTitle =
-      entry.data.title ||
-      (typeof entry.body === "string" && entry.body.trim()
-        ? entry.body.trim().slice(0, 72)
-        : "nota");
-    const dt = new Date(entry.data.date);
+// 1. BLOG Y TWITTS
+const blogEntries = (await getCollection("blog")).filter((post: any) => !post.data.draft);
+for (const entry of blogEntries) {
+  const dt = parseDateSafe(entry.data.date ?? entry.data.fecha);
+  if (!dt) continue;
 
-    return {
-      id: `blog-${entry.id}`,
-      kind: isTwitt ? "twitt" : "blog",
-      badge: isTwitt ? "TWITT" : "BLOG",
-      title: plainTitle,
-      subtitle: isTwitt ? "@facuarmstrong" : entry.data.description,
-      date: dt,
-      sortValue: dt.valueOf(),
-      href: isTwitt ? "/blog" : `/blog/${entry.id}`,
-      image: normalizeAssetPath(entry.data.image),
-      rawBlogEntry: entry,
-      isTwitt,
-      Content: rendered ? rendered.Content : null,
-    };
-  })
-);
+  const isTwitt = entry.data.type === "twitt";
+  const rendered = isTwitt ? await render(entry) : null;
+  const plainTitle =
+    entry.data.title ||
+    (typeof entry.body === "string" && entry.body.trim()
+      ? entry.body.trim().slice(0, 72)
+      : "nota");
 
-let libraryItems: UnifiedFeedItem[] = [];
+  allItems.push({
+    id: `blog-${entry.id}`,
+    kind: isTwitt ? "twitt" : "blog",
+    badge: isTwitt ? "TWITT" : "BLOG",
+    title: plainTitle,
+    subtitle: isTwitt ? "@facuarmstrong" : entry.data.description,
+    date: dt,
+    sortValue: dt.valueOf(),
+    href: isTwitt ? "/blog" : `/blog/${entry.id}`,
+    image: normalizeAssetPath(entry.data.image),
+    rawBlogEntry: entry,
+    isTwitt,
+    Content: rendered ? rendered.Content : null,
+  });
+}
+
+// 2. BIBLIOTECA
 try {
-  const books = (await getCollection("biblioteca")).filter((b) => !b.data.draft);
-  libraryItems = books.map((book) => {
-    const dt = new Date(book.data.date);
-    return {
+  const books = (await getCollection("biblioteca")).filter((b: any) => !b.data.draft);
+  for (const book of books) {
+    const dt = parseDateSafe(book.data.date ?? book.data.fecha);
+    if (!dt) continue;
+
+    allItems.push({
       id: `bib-${book.id}`,
       kind: "biblioteca",
       badge: "BIBLIOTECA",
@@ -89,17 +99,22 @@ try {
       sortValue: dt.valueOf(),
       href: "/biblioteca",
       image: normalizeAssetPath(book.data.cover),
-    };
-  });
-} catch {}
+    });
+  }
+} catch (err) {
+  console.warn("[feed] biblioteca:", err);
+}
 
-let photoItems: UnifiedFeedItem[] = [];
+// 3. FOTOS
 try {
-  const photos = (await getCollection("fotos")).filter((f) => !f.data.draft);
-  photoItems = photos.map((photo, idx) => {
-    const dt = new Date(photo.data.date);
-    return {
-      id: `foto-${photo.id ?? idx}`,
+  const photos = (await getCollection("fotos")).filter((f: any) => !f.data.draft);
+  for (let i = 0; i < photos.length; i++) {
+    const photo = photos[i];
+    const dt = parseDateSafe(photo.data.date ?? photo.data.fecha);
+    if (!dt) continue;
+
+    allItems.push({
+      id: `foto-${photo.id ?? i}`,
       kind: "fotos",
       badge: "FOTOS",
       title: photo.data.title || "nueva foto",
@@ -108,23 +123,29 @@ try {
       sortValue: dt.valueOf(),
       href: "/fotos",
       image: normalizeAssetPath(photo.data.image),
-    };
-  });
-} catch {}
+    });
+  }
+} catch (err) {
+  console.warn("[feed] fotos:", err);
+}
 
-let ticketItems: UnifiedFeedItem[] = [];
+// 4. TICKETS
 try {
   const tickets = (await getCollection("tickets")).filter((t: any) => !t.data.draft);
-  ticketItems = tickets.map((t: any, idx: number) => {
-    const dt = new Date(t.data.date);
-    const sortVal = getDateTimeValue(t.data.date, t.data.hora);
+  for (let i = 0; i < tickets.length; i++) {
+    const t = tickets[i];
+    const rawDate = t.data.date ?? t.data.fecha;
+    const dt = parseDateSafe(rawDate);
+    const sortVal = getDateTimeValue(rawDate, t.data.hora);
+    if (!dt || Number.isNaN(sortVal)) continue;
+
     const placeOrFormat =
       t.data.type === "casa"
         ? (t.data.formato || t.data.cine || "EN CASA")
         : (t.data.cine || t.data.sala || "EN SALA");
 
-    return {
-      id: `ticket-${t.id ?? idx}`,
+    allItems.push({
+      id: `ticket-${t.id ?? i}`,
       kind: "tickets",
       badge: t.data.type === "casa" ? "DVD / CASA" : "TICKET",
       title: t.data.title,
@@ -133,17 +154,13 @@ try {
       sortValue: sortVal,
       href: "/tickets",
       image: normalizeAssetPath(t.data.poster),
-    };
-  });
-} catch {}
+    });
+  }
+} catch (err) {
+  console.warn("[feed] tickets:", err);
+}
 
-const latestFive = [
-  ...enrichedBlog,
-  ...libraryItems,
-  ...photoItems,
-  ...ticketItems,
-]
-  .filter((item) => !Number.isNaN(item.sortValue))
+const latestFive = allItems
   .sort((a, b) => b.sortValue - a.sortValue)
   .slice(0, 5);
 ---
