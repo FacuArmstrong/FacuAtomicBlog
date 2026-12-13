@@ -152,6 +152,26 @@ content:
               label: Medio
             - value: grueso
               label: Grueso
+      - name: lomoColor
+        label: Color del lomo
+        type: select
+        default: azul
+        options:
+          values:
+            - value: azul
+              label: Azul noche
+            - value: bordo
+              label: Bordó
+            - value: verde
+              label: Verde bosque
+            - value: violeta
+              label: Violeta
+            - value: ambar
+              label: Ámbar
+            - value: carbon
+              label: Carbón
+            - value: blanco
+              label: Blanco marfil
       - name: formato
         label: Formato (ej. PAPEL, CÓMIC, EBOOK)
         type: string
