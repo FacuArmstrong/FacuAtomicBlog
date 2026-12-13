@@ -1,0 +1,704 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+
+const cds = (await getCollection("musica"))
+  .filter((c) => !c.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+function normalizeAsset(raw?: string): string {
+  if (!raw || typeof raw !== "string") return "";
+  return raw.startsWith("public/") ? `/${raw.slice("public/".length)}` : raw;
+}
+---
+
+<Layout title="Música" description="Rack de CDs con efecto plastificado, apertura de caja, link a Spotify y librito con reseña">
+  <Container>
+    <div class="space-y-6">
+      <div class="space-y-1">
+        <h1 class="text-2xl font-bold">música</h1>
+        <p class="text-sm opacity-80">
+          tocá un lomo para traer la caja al centro · abrila para ver el librito y tocar el cd para ir a spotify
+        </p>
+      </div>
+
+      {cds.length === 0 ? (
+        <p class="text-sm opacity-70">todavía no cargaste ningún cd en música.</p>
+      ) : (
+        <section class="cd-rack-stage rounded-2xl border border-black/15 p-4 sm:p-6">
+          <div class="flex flex-wrap items-end justify-center sm:justify-start gap-3 sm:gap-4 pb-3">
+            {cds.map((cd, idx) => {
+              const spineImg = normalizeAsset(cd.data.spineImage);
+              const coverImg = normalizeAsset(cd.data.cover);
+
+              return (
+                <div class="cd-spine-slot" data-cd-index={idx}>
+                  <button
+                    type="button"
+                    class="cd-spine-btn relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-t-md px-1 py-3 text-center"
+                    data-open-cd={idx}
+                    aria-label={`Ver ${cd.data.title} de ${cd.data.artist}`}
+                  >
+                    {spineImg ? (
+                      <img
+                        src={spineImg}
+                        alt=""
+                        class="absolute inset-0 h-full w-full object-cover object-center"
+                        loading="lazy"
+                      />
+                    ) : coverImg ? (
+                      <img
+                        src={coverImg}
+                        alt=""
+                        class="absolute inset-0 h-full w-full object-cover object-center opacity-45 blur-[1px] scale-110"
+                        loading="lazy"
+                      />
+                    ) : null}
+                    <span class="cd-spine-scrim" aria-hidden="true" />
+                    <span class="cd-spine-gloss" aria-hidden="true" />
+                    <span class="cd-spine-label relative z-10 font-bold uppercase tracking-wider">
+                      {cd.data.title}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          <div class="cd-rack-plank h-3.5 w-full rounded-b-md" aria-hidden="true" />
+        </section>
+      )}
+    </div>
+  </Container>
+
+  {/* ESCENARIO CENTRAL DE CAJA DE CD PLASTIFICADA */}
+  <div
+    class="cd-stage-backdrop fixed inset-0 z-[9999] hidden h-full w-full items-center justify-center overflow-hidden px-3 py-4"
+    data-cd-stage
+    aria-hidden="true"
+  >
+    <div class="cd-stage-overlay absolute inset-0 h-full w-full" data-cd-close />
+
+    <div class="relative z-10 flex w-full max-w-2xl flex-col items-center justify-center gap-5">
+      <div
+        class="cd-case-scene"
+        data-stage-cd
+        data-open="false"
+      >
+        <div class="cd-case-rig">
+          {/* LOMO IZQUIERDO */}
+          <div class="cd-case-spine" aria-hidden="true">
+            <img src="" alt="" class="hidden h-full w-full object-cover" data-cd-spine-img />
+            <span class="cd-spine-label relative z-10" data-cd-spine-text></span>
+          </div>
+
+          {/* INTERIOR DE LA CAJA: LIBRITO CON RESEÑA (IZQUIERDA AL ABRIR) + CD EN BANDEJA (DERECHA) */}
+          <div class="cd-inside-spread">
+            {/* LIBRITO / RESEÑA */}
+            <div class="cd-booklet-panel" data-cd-toggle>
+              <div class="cd-plastic-sheen" aria-hidden="true" />
+              <div class="flex items-center justify-between gap-1.5 border-b border-white/15 pb-1.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+                <span class="cd-accent truncate">LIBRITO</span>
+                <span class="text-white shrink-0" data-cd-rating></span>
+              </div>
+
+              <h2 class="mt-2 text-xs sm:text-sm font-black uppercase leading-tight text-white" data-cd-title></h2>
+              <p class="mt-0.5 text-[10px] sm:text-xs font-bold uppercase text-white/75" data-cd-artist></p>
+
+              <p class="cd-review-scroll mt-2.5 text-[11px] sm:text-[12.5px] leading-snug sm:leading-relaxed text-white/95" data-cd-review></p>
+
+              <div class="mt-auto flex items-center justify-between border-t border-white/15 pt-1.5 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider">
+                <span class="cd-accent">[ CERRAR ]</span>
+              </div>
+            </div>
+
+            {/* BANDEJA CON EL CD PLASTIFICADO (TOCAR EL CD ABRE SPOTIFY) */}
+            <div class="cd-disc-tray">
+              <div class="cd-plastic-sheen" aria-hidden="true" />
+              <span class="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-widest text-white/75">
+                DISCO · SPOTIFY
+              </span>
+
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cd-disc-link group relative my-auto flex h-32 w-32 sm:h-40 sm:w-40 items-center justify-center rounded-full"
+                data-cd-spotify-link
+                aria-label="Abrir álbum en Spotify"
+              >
+                <span class="cd-disc-artwork absolute inset-1.5 overflow-hidden rounded-full">
+                  <img
+                    src=""
+                    alt=""
+                    class="hidden h-full w-full object-cover opacity-85"
+                    data-cd-disc-img
+                  />
+                  <span class="cd-disc-holo" aria-hidden="true" />
+                </span>
+
+                {/* ARO CENTRAL DEL CD */}
+                <span class="cd-disc-center relative z-10 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full">
+                  <span class="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-full bg-[#0b101b]" />
+                </span>
+              </a>
+
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cd-spotify-pill rounded px-2.5 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider transition"
+                data-cd-spotify-btn
+              >
+                ESCUCHAR EN SPOTIFY ↗
+              </a>
+            </div>
+          </div>
+
+          {/* TAPA PLASTIFICADA FRONTAL (PORTADA) */}
+          <div class="cd-front-lid" data-cd-toggle>
+            <div class="cd-plastic-sheen" aria-hidden="true" />
+            <div class="relative h-full w-full overflow-hidden rounded-[6px]">
+              <img
+                src=""
+                alt=""
+                class="hidden h-full w-full object-cover object-center"
+                data-cd-cover-img
+              />
+              <div
+                class="flex h-full w-full flex-col items-center justify-center p-3 text-center text-white"
+                data-cd-cover-fallback
+              >
+                <span class="text-xs sm:text-sm font-black uppercase" data-cd-fallback-title></span>
+                <span class="mt-1 text-[10px] uppercase opacity-75" data-cd-fallback-artist></span>
+              </div>
+              <div class="cd-lid-footer">
+                <span class="truncate font-bold" data-cd-lid-artist></span>
+                <span class="shrink-0 cd-accent">[ ABRIR ]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-wider">
+        <button
+          type="button"
+          class="cd-action-btn rounded-md px-3 py-1.5 font-bold"
+          data-cd-open-btn
+        >
+          ABRIR / CERRAR CAJA
+        </button>
+        <button
+          type="button"
+          class="cd-action-btn rounded-md px-3 py-1.5 font-bold"
+          data-cd-close
+        >
+          VOLVER AL RACK
+        </button>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script define:vars={{ cds }}>
+  function normPath(raw) {
+    if (!raw || typeof raw !== "string") return "";
+    return raw.startsWith("public/") ? `/${raw.slice("public/".length)}` : raw;
+  }
+
+  const serializedCds = cds.map((c) => ({
+    title: c.data.title,
+    artist: c.data.artist,
+    cover: normPath(c.data.cover),
+    spineImage: normPath(c.data.spineImage),
+    spotifyUrl: c.data.spotifyUrl || "",
+    rating: typeof c.data.rating === "number" ? c.data.rating : null,
+    review: c.data.review,
+  }));
+
+  function formatRating(rating) {
+    if (typeof rating !== "number" || Number.isNaN(rating)) return "";
+    const full = Math.floor(rating);
+    const half = rating % 1 >= 0.5 ? "½" : "";
+    const numStr = Number.isInteger(rating) ? String(rating) : rating.toFixed(1);
+    return `${"★".repeat(full)}${half} ${numStr}/5`;
+  }
+
+  const stage = document.querySelector("[data-cd-stage]");
+  if (stage && stage.parentElement !== document.body) {
+    document.body.appendChild(stage);
+  }
+
+  const stageCd = document.querySelector("[data-stage-cd]");
+  const toggles = document.querySelectorAll("[data-cd-toggle]");
+  const openBtn = document.querySelector("[data-cd-open-btn]");
+  const closeEls = document.querySelectorAll("[data-cd-close]");
+
+  const coverImg = document.querySelector("[data-cd-cover-img]");
+  const coverFallback = document.querySelector("[data-cd-cover-fallback]");
+  const discImg = document.querySelector("[data-cd-disc-img]");
+  const spineImgEl = document.querySelector("[data-cd-spine-img]");
+  const spotifyLink = document.querySelector("[data-cd-spotify-link]");
+  const spotifyBtn = document.querySelector("[data-cd-spotify-btn]");
+
+  function setText(sel, text) {
+    const el = document.querySelector(sel);
+    if (el) el.textContent = text || "";
+  }
+
+  function openCd(index) {
+    const cd = serializedCds[index];
+    if (!cd || !stage || !stageCd) return;
+
+    stageCd.classList.remove("is-open", "is-entering");
+    stageCd.classList.add("is-entering");
+    stageCd.setAttribute("data-open", "false");
+
+    setText("[data-cd-title]", cd.title);
+    setText("[data-cd-artist]", cd.artist);
+    setText("[data-cd-review]", `"${cd.review}"`);
+    setText("[data-cd-rating]", formatRating(cd.rating));
+    setText("[data-cd-spine-text]", cd.title);
+    setText("[data-cd-lid-artist]", cd.artist);
+    setText("[data-cd-fallback-title]", cd.title);
+    setText("[data-cd-fallback-artist]", cd.artist);
+
+    if (coverImg && coverFallback) {
+      if (cd.cover) {
+        coverImg.setAttribute("src", cd.cover);
+        coverImg.setAttribute("alt", `Portada de ${cd.title}`);
+        coverImg.classList.remove("hidden");
+        coverFallback.classList.add("hidden");
+      } else {
+        coverImg.classList.add("hidden");
+        coverFallback.classList.remove("hidden");
+      }
+    }
+
+    if (discImg) {
+      const discArt = cd.cover || cd.spineImage || "";
+      if (discArt) {
+        discImg.setAttribute("src", discArt);
+        discImg.setAttribute("alt", `Disco de ${cd.title}`);
+        discImg.classList.remove("hidden");
+      } else {
+        discImg.classList.add("hidden");
+      }
+    }
+
+    if (spineImgEl) {
+      if (cd.spineImage) {
+        spineImgEl.setAttribute("src", cd.spineImage);
+        spineImgEl.setAttribute("alt", `Lomo de ${cd.title}`);
+        spineImgEl.classList.remove("hidden");
+      } else {
+        spineImgEl.classList.add("hidden");
+      }
+    }
+
+    const safeUrl = cd.spotifyUrl && /^https?:\/\//i.test(cd.spotifyUrl) ? cd.spotifyUrl : "#";
+    [spotifyLink, spotifyBtn].forEach((anchor) => {
+      if (!anchor) return;
+      anchor.setAttribute("href", safeUrl);
+      if (safeUrl === "#") {
+        anchor.classList.add("pointer-events-none", "opacity-50");
+      } else {
+        anchor.classList.remove("pointer-events-none", "opacity-50");
+      }
+    });
+
+    stage.classList.remove("hidden");
+    stage.classList.add("flex");
+    stage.setAttribute("aria-hidden", "false");
+
+    window.setTimeout(() => {
+      stageCd.classList.remove("is-entering");
+    }, 340);
+  }
+
+  function toggleOpen() {
+    if (!stageCd) return;
+    stageCd.classList.remove("is-entering");
+    const isOpen = stageCd.classList.toggle("is-open");
+    stageCd.setAttribute("data-open", String(isOpen));
+  }
+
+  function closeCdStage() {
+    if (!stage || !stageCd) return;
+    stageCd.classList.remove("is-open", "is-entering");
+    stageCd.setAttribute("data-open", "false");
+    stage.classList.add("hidden");
+    stage.classList.remove("flex");
+    stage.setAttribute("aria-hidden", "true");
+  }
+
+  document.querySelectorAll("[data-open-cd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openCd(Number(btn.getAttribute("data-open-cd")));
+    });
+  });
+
+  toggles.forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleOpen();
+    });
+  });
+
+  openBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleOpen();
+  });
+
+  closeEls.forEach((el) => {
+    el.addEventListener("click", closeCdStage);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeCdStage();
+  });
+</script>
+
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
+
+  .cd-rack-stage,
+  .cd-case-scene {
+    font-family: "Share Tech Mono", monospace;
+  }
+
+  .cd-rack-stage {
+    background: linear-gradient(180deg, rgba(16, 24, 42, 0.35) 0%, rgba(10, 15, 28, 0.55) 100%);
+  }
+
+  .cd-rack-plank {
+    background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Lomos en el rack con efecto plastificado */
+  .cd-spine-slot {
+    width: 44px;
+    height: 196px;
+    transition: transform 0.22s ease;
+  }
+
+  @media (min-width: 640px) {
+    .cd-spine-slot {
+      width: 52px;
+      height: 214px;
+    }
+  }
+
+  .cd-spine-slot:hover {
+    transform: translateY(-8px);
+  }
+
+  .cd-spine-btn {
+    cursor: pointer;
+    background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%) !important;
+    border: 1px solid rgba(186, 230, 253, 0.45);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.45),
+      0 6px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .cd-spine-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(9, 13, 24, 0.35) 0%, rgba(9, 13, 24, 0.72) 100%);
+    z-index: 2;
+  }
+
+  .cd-spine-gloss {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.08) 38%,
+      rgba(255, 255, 255, 0) 65%,
+      rgba(125, 211, 252, 0.25) 100%
+    );
+  }
+
+  .cd-spine-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    color: #ffffff !important;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    max-height: 174px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  /* Overlay y caja central plastificada */
+  .cd-stage-overlay {
+    background-color: rgba(5, 8, 15, 0.85) !important;
+    backdrop-filter: blur(6px);
+  }
+
+  .cd-case-scene {
+    perspective: 1600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    --cd-w: clamp(148px, 43vw, 224px);
+    --cd-h: clamp(240px, 64vw, 290px);
+    --cd-shift: calc(var(--cd-w) * 0.5);
+  }
+
+  .cd-case-rig {
+    position: relative;
+    flex: 0 0 auto;
+    width: var(--cd-w);
+    height: var(--cd-h);
+    transform-style: preserve-3d;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cd-case-scene.is-entering .cd-case-rig {
+    animation: cdPopIn 0.32s cubic-bezier(0.18, 1.15, 0.35, 1) forwards;
+  }
+
+  .cd-case-scene.is-open .cd-case-rig {
+    transform: translate3d(var(--cd-shift), 0, 0);
+  }
+
+  .cd-case-scene.is-open .cd-case-spine {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @keyframes cdPopIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.82);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .cd-case-spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -13px;
+    width: 14px;
+    border-radius: 6px 0 0 6px;
+    background: linear-gradient(180deg, #1e293b 0%, #0b1120 100%) !important;
+    border: 1px solid rgba(186, 230, 253, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 12;
+    transition: opacity 0.2s ease;
+  }
+
+  /* Interior abierto: librito a la izquierda, disco a la derecha */
+  .cd-inside-spread {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease 0.14s;
+    z-index: 5;
+  }
+
+  .cd-case-scene.is-open .cd-inside-spread {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .cd-booklet-panel {
+    position: absolute;
+    inset: 0;
+    transform: translateX(calc(var(--cd-w) * -1));
+    border-radius: 8px 0 0 8px;
+    padding: 11px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: pointer;
+    background:
+      linear-gradient(145deg, rgba(30, 41, 59, 0.96) 0%, rgba(11, 16, 27, 0.98) 100%) !important;
+    border: 1px solid rgba(186, 230, 253, 0.42);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  @media (min-width: 640px) {
+    .cd-booklet-panel {
+      padding: 15px 14px;
+    }
+  }
+
+  .cd-disc-tray {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 0 8px 8px 0;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.18) 0%, rgba(11, 16, 27, 0.98) 72%) !important;
+    border: 1px solid rgba(186, 230, 253, 0.42);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  .cd-disc-link {
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    background: #0f172a;
+    box-shadow:
+      0 10px 22px rgba(0, 0, 0, 0.65),
+      inset 0 0 12px rgba(255, 255, 255, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: spinCdDisc 9s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .cd-case-scene.is-open .cd-disc-link {
+    animation-play-state: running;
+  }
+
+  .cd-disc-link:hover {
+    transform: scale(1.06);
+    box-shadow:
+      0 14px 28px rgba(56, 189, 248, 0.35),
+      inset 0 0 16px rgba(255, 255, 255, 0.5);
+  }
+
+  @keyframes spinCdDisc {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .cd-disc-holo {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: conic-gradient(
+      from 30deg,
+      rgba(255, 255, 255, 0.35),
+      rgba(56, 189, 248, 0.28),
+      rgba(244, 114, 182, 0.25),
+      rgba(163, 230, 53, 0.24),
+      rgba(255, 255, 255, 0.35)
+    );
+    mix-blend-mode: screen;
+  }
+
+  .cd-disc-center {
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+  }
+
+  .cd-spotify-pill {
+    position: relative;
+    z-index: 10;
+    background-color: #1db954 !important;
+    color: #07130b !important;
+  }
+
+  .cd-spotify-pill:hover {
+    filter: brightness(1.08);
+  }
+
+  /* Tapa frontal plastificada */
+  .cd-front-lid {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+    z-index: 10;
+    border-radius: 0 8px 8px 0;
+    overflow: hidden;
+    background: linear-gradient(155deg, #1e293b 0%, #0b101b 100%) !important;
+    border: 1.5px solid rgba(186, 230, 253, 0.65);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.55),
+      0 14px 28px rgba(0, 0, 0, 0.52);
+  }
+
+  .cd-case-scene.is-open .cd-front-lid {
+    transform: rotateY(-145deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .cd-plastic-sheen {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0.08) 28%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(125, 211, 252, 0.18) 78%,
+      rgba(255, 255, 255, 0.24) 100%
+    );
+  }
+
+  .cd-lid-footer {
+    position: absolute;
+    inset-x: 0;
+    bottom: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 8.5px;
+    text-transform: uppercase;
+    color: #ffffff !important;
+    background: linear-gradient(to top, rgba(5, 8, 15, 0.92) 0%, rgba(5, 8, 15, 0) 100%);
+  }
+
+  .cd-review-scroll {
+    overflow-y: auto;
+    max-height: 130px;
+    word-break: break-word;
+  }
+
+  @media (min-width: 640px) {
+    .cd-review-scroll {
+      max-height: 160px;
+    }
+  }
+
+  .cd-accent {
+    color: #9be7ff !important;
+  }
+
+  .cd-action-btn {
+    background-color: #181818 !important;
+    color: #f4f3ef !important;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+  }
+</style>
