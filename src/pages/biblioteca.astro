@@ -97,7 +97,7 @@ function getPalette(raw?: string) {
           data-open="false"
         >
           <div class="book-case-rig">
-            {/* LOMO IZQUIERDO */}
+            {/* LOMO IZQUIERDO (se oculta al abrirse) */}
             <div class="case-left-spine" aria-hidden="true">
               <span class="case-spine-text" data-book-spine-title></span>
             </div>
@@ -447,13 +447,18 @@ function getPalette(raw?: string) {
     animation: popBookCenter 0.32s cubic-bezier(0.18, 1.15, 0.35, 1) forwards;
   }
 
-  /* Al abrirse como el estuche, desplazamos a la derecha para centrar ambos lados */
+  /* Desplazado un poco más a la derecha para centrar el medio del libro abierto */
   .book-case-scene.is-open .book-case-rig {
-    transform: translateX(calc(var(--panel-w) * 0.5));
+    transform: translateX(calc(var(--panel-w) * 0.65));
   }
 
   .book-case-scene.is-open .closed-pages-group {
     opacity: 0;
+  }
+
+  .book-case-scene.is-open .case-left-spine {
+    opacity: 0;
+    pointer-events: none;
   }
 
   @keyframes popBookCenter {
@@ -467,7 +472,7 @@ function getPalette(raw?: string) {
     }
   }
 
-  /* Lomo izquierdo */
+  /* Lomo izquierdo (visible cuando está cerrado, oculto cuando está abierto) */
   .case-left-spine {
     position: absolute;
     top: -3px;
@@ -483,6 +488,7 @@ function getPalette(raw?: string) {
     overflow: hidden;
     z-index: 12;
     box-shadow: -6px 10px 22px rgba(0, 0, 0, 0.5);
+    transition: opacity 0.2s ease;
   }
 
   .case-spine-text {
@@ -652,7 +658,7 @@ function getPalette(raw?: string) {
   }
 
   .book-case-scene.is-open .dvd-hinged-lid {
-    transform: rotateY(-165deg);
+    transform: rotateY(-172deg);
   }
 
   .lid-cover-front,
