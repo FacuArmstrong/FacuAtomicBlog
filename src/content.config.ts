@@ -50,6 +50,7 @@ const biblioteca = defineCollection({
     author: z.string(),
     cover: z.string().optional(),
     grosor: z.enum(["fino", "medio", "grueso"]).default("medio"),
+    lomoColor: z.string().default("azul"),
     formato: z.string().optional(),
     rating: z.number().min(0.5).max(5).optional(),
     review: z.string(),
