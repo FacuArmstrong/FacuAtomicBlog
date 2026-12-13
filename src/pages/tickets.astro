@@ -18,12 +18,12 @@ function formatRating(rating: number) {
 }
 ---
 
-<Layout title="Movies" description="algunas pelis que vi">
+<Layout title="Tickets" description="Archivo de cine en ticket y home viewing en estuche físico">
   <Container>
     <div class="space-y-6">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold">tickets</h1>
-        <p class="text-sm opacity-80">funciones en sala y pelis en casa</p>
+        <p class="text-sm opacity-80">funciones en sala y pelis en casa (tocá las cajas para abrirlas)</p>
       </div>
 
       {tickets.length === 0 ? (
@@ -40,20 +40,23 @@ function formatRating(rating: number) {
             if (item.data.type === "casa") {
               return (
                 <article
-                  class="case-shell mx-auto w-full max-w-[300px] cursor-pointer select-none rounded-xl p-[6px] !text-white transition-transform duration-200 hover:-translate-y-1"
+                  class="dvd-box-wrapper mx-auto w-full max-w-[300px] cursor-pointer select-none !text-white"
                   data-dvd-case
                   role="button"
                   tabindex="0"
                   aria-expanded="false"
                   aria-label={`Abrir estuche de ${item.data.title}`}
                 >
-                  <div class="case-gloss" aria-hidden="true" />
+                  <div class="dvd-box-3d relative w-full">
+                    {/* LOMO IZQUIERDO DE LA CAJA */}
+                    <div class="dvd-spine" aria-hidden="true" />
 
-                  <div class="case-stage relative z-10 overflow-hidden rounded-[8px] bg-[#0a0d14] !text-white">
-                    {/* INTERIOR DE LA CAJA (se ve al abrir la tapa) */}
-                    <div class="case-interior absolute inset-0 flex flex-col justify-between p-3.5 !text-white">
-                      {/* Disco DVD arriba */}
-                      <div class="flex flex-col items-center pt-1">
+                    {/* INTERIOR DE LA CAJA (bandeja + disco pop-up + reseña) */}
+                    <div class="dvd-tray relative flex flex-col justify-between overflow-hidden rounded-xl p-3.5 !text-white">
+                      <div class="case-gloss" aria-hidden="true" />
+
+                      {/* Disco con efecto pop-up al abrir */}
+                      <div class="dvd-popup-slot relative z-10 flex flex-col items-center pt-1">
                         <div class="dvd-disc relative flex h-36 w-36 items-center justify-center rounded-full">
                           {item.data.poster && (
                             <img
@@ -64,10 +67,10 @@ function formatRating(rating: number) {
                           )}
                           <div class="dvd-disc-sheen absolute inset-0 rounded-full" />
                           {/* Anillo transparente y agujero central */}
-                          <div class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-white/25 backdrop-blur-xs">
-                            <div class="h-4 w-4 rounded-full border border-white/60 bg-[#0b1220]" />
+                          <div class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/55 bg-white/30">
+                            <div class="h-4 w-4 rounded-full border border-white/65 bg-[#0b1220]" />
                           </div>
-                          <span class="dvd-disc-badge absolute bottom-3 z-10 rounded bg-black/70 px-1.5 py-0.5 text-[7px] font-bold tracking-widest uppercase !text-white">
+                          <span class="dvd-disc-badge absolute bottom-3 z-10 rounded bg-black/75 px-1.5 py-0.5 text-[7px] font-bold tracking-widest uppercase !text-white">
                             DVD VIDEO
                           </span>
                         </div>
@@ -94,46 +97,50 @@ function formatRating(rating: number) {
                       </div>
                     </div>
 
-                    {/* TAPA FRONTAL (gira hacia la izquierda al abrir) */}
-                    <div class="case-front-cover relative z-20 bg-[#0e1118] !text-white">
-                      <div class="case-top-band px-3 pt-2 pb-2 !text-white">
-                        <div class="flex items-center justify-between gap-2 text-[9px] font-bold tracking-[0.16em] uppercase">
-                          <span class="!text-white">{item.data.cine || "CASA"}</span>
-                          <span class="!text-white">{fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}</span>
-                        </div>
-                        <div class="mt-1 flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[10px] font-black tracking-[0.14em] uppercase">
-                          <span class="case-format-label truncate !text-[#9be7ff]">
-                            {item.data.formato || "DVD EDITION"}
-                          </span>
-                          <span class="shrink-0 rounded bg-white/15 px-1.5 py-0.5 text-[9px] !text-white">
-                            {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
-                          </span>
-                        </div>
-                      </div>
+                    {/* TAPA FRONTAL COMPLETA (gira como puerta desde la bisagra izquierda) */}
+                    <div class="dvd-lid case-shell absolute inset-0 z-20 rounded-xl p-[6px] !text-white">
+                      <div class="case-gloss" aria-hidden="true" />
 
-                      {/* Proporción clásica de caja DVD (135mm x 190mm) */}
-                      <div class="relative aspect-[135/190] w-full overflow-hidden bg-[#141822]">
-                        {item.data.poster ? (
-                          <img
-                            src={item.data.poster}
-                            alt={item.data.title}
-                            class="h-full w-full object-cover object-center"
-                          />
-                        ) : (
-                          <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest !text-white/60">
-                            {item.data.title}
+                      <div class="relative z-10 flex h-full flex-col overflow-hidden rounded-[8px] bg-[#0e1118] !text-white">
+                        <div class="case-top-band px-3 pt-2 pb-2 !text-white">
+                          <div class="flex items-center justify-between gap-2 text-[9px] font-bold tracking-[0.16em] uppercase">
+                            <span class="!text-white">{item.data.cine || "CASA"}</span>
+                            <span class="!text-white">{fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}</span>
                           </div>
-                        )}
+                          <div class="mt-1 flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[10px] font-black tracking-[0.14em] uppercase">
+                            <span class="case-format-label truncate !text-[#9be7ff]">
+                              {item.data.formato || "DVD EDITION"}
+                            </span>
+                            <span class="shrink-0 rounded bg-white/15 px-1.5 py-0.5 text-[9px] !text-white">
+                              {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
+                            </span>
+                          </div>
+                        </div>
 
-                        <div class="case-poster-fade pointer-events-none absolute inset-x-0 bottom-0 h-20" />
+                        {/* Proporción clásica de caja DVD (135mm x 190mm) */}
+                        <div class="relative flex-1 aspect-[135/190] w-full overflow-hidden bg-[#141822]">
+                          {item.data.poster ? (
+                            <img
+                              src={item.data.poster}
+                              alt={item.data.title}
+                              class="h-full w-full object-cover object-center"
+                            />
+                          ) : (
+                            <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest !text-white/60">
+                              {item.data.title}
+                            </div>
+                          )}
 
-                        <div class="relative z-10 flex h-full items-end justify-between p-3 !text-white">
-                          <span class="case-poster-title truncate text-xs font-bold uppercase tracking-wider !text-white">
-                            {item.data.title}
-                          </span>
-                          <span class="shrink-0 rounded border border-white/25 bg-black/60 px-1.5 py-0.5 text-[8.5px] uppercase tracking-widest !text-white">
-                            ABRIR
-                          </span>
+                          <div class="case-poster-fade pointer-events-none absolute inset-x-0 bottom-0 h-20" />
+
+                          <div class="relative z-10 flex h-full items-end justify-between p-3 !text-white">
+                            <span class="case-poster-title truncate text-xs font-bold uppercase tracking-wider !text-white">
+                              {item.data.title}
+                            </span>
+                            <span class="shrink-0 rounded border border-white/25 bg-black/60 px-1.5 py-0.5 text-[8.5px] uppercase tracking-widest !text-white">
+                              ABRIR
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -212,60 +219,104 @@ function formatRating(rating: number) {
   @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
 
   .ticket-paper,
-  .case-shell {
+  .case-shell,
+  .dvd-tray {
     font-family: "Share Tech Mono", monospace;
   }
 
-  .case-shell {
-    position: relative;
+  .dvd-box-wrapper {
+    perspective: 1300px;
+    transition: transform 0.2s ease;
+  }
+
+  .dvd-box-wrapper:hover {
+    transform: translateY(-4px);
+  }
+
+  .dvd-box-3d {
+    transform-style: preserve-3d;
+  }
+
+  /* Lomo lateral que acompaña la apertura de la tapa */
+  .dvd-spine {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 12px;
+    border-radius: 10px 0 0 10px;
     background: linear-gradient(
-      145deg,
-      rgba(96, 165, 250, 0.78) 0%,
-      rgba(29, 78, 216, 0.64) 45%,
-      rgba(30, 41, 59, 0.88) 100%
+      90deg,
+      rgba(29, 78, 216, 0.95) 0%,
+      rgba(96, 165, 250, 0.85) 55%,
+      rgba(15, 23, 42, 0.95) 100%
     );
-    border: 1px solid rgba(191, 219, 254, 0.6);
+    box-shadow: -3px 6px 14px rgba(15, 23, 42, 0.45);
+    z-index: 15;
+  }
+
+  .dvd-tray {
+    min-height: 495px;
+    border: 1px solid rgba(147, 197, 253, 0.45);
+    background:
+      radial-gradient(circle at 50% 24%, rgba(59, 130, 246, 0.32) 0%, rgba(15, 23, 42, 0.97) 70%),
+      #090e1a;
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.55),
-      inset 0 -1px 2px rgba(15, 23, 42, 0.7),
-      0 14px 26px rgba(15, 23, 42, 0.28);
+      inset 0 0 28px rgba(0, 0, 0, 0.88),
+      0 14px 26px rgba(15, 23, 42, 0.32);
   }
 
-  .case-stage {
-    perspective: 1100px;
-  }
-
-  .case-front-cover {
+  /* Tapa frontal que gira como bisagra real desde la izquierda */
+  .dvd-lid {
     transform-origin: left center;
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
-    backface-visibility: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.25, 1);
+    box-shadow:
+      8px 12px 24px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.5);
   }
 
-  .case-shell.is-open .case-front-cover {
-    transform: rotateY(-108deg);
-    opacity: 0;
+  .dvd-box-wrapper.is-open .dvd-lid {
+    transform: rotateY(-122deg);
     pointer-events: none;
   }
 
-  .case-interior {
-    background:
-      radial-gradient(circle at 50% 24%, rgba(59, 130, 246, 0.28) 0%, rgba(15, 23, 42, 0.96) 68%),
-      #0b1120;
-    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+  .case-shell {
+    background: linear-gradient(
+      145deg,
+      rgba(96, 165, 250, 0.86) 0%,
+      rgba(29, 78, 216, 0.72) 45%,
+      rgba(30, 41, 59, 0.92) 100%
+    );
+    border: 1px solid rgba(191, 219, 254, 0.65);
+  }
+
+  /* Efecto pop-up del disco al abrir el estuche */
+  .dvd-popup-slot {
+    transform: translateY(10px) translateZ(0) scale(0.92);
+    opacity: 0.4;
+    transition:
+      transform 0.5s cubic-bezier(0.18, 0.95, 0.3, 1.15) 0.12s,
+      opacity 0.35s ease 0.12s;
+  }
+
+  .dvd-box-wrapper.is-open .dvd-popup-slot {
+    transform: translateY(-8px) translateZ(24px) scale(1.06);
+    opacity: 1;
   }
 
   .dvd-disc {
-    border: 2px solid rgba(255, 255, 255, 0.45);
+    border: 2px solid rgba(255, 255, 255, 0.5);
     background:
-      radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.85) 75%);
+      radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(15, 23, 42, 0.88) 75%);
     box-shadow:
-      0 10px 22px rgba(0, 0, 0, 0.75),
+      0 14px 24px rgba(0, 0, 0, 0.82),
       inset 0 0 14px rgba(255, 255, 255, 0.35);
-    animation: spinDisc 14s linear infinite;
+    animation: spinDisc 12s linear infinite;
     animation-play-state: paused;
   }
 
-  .case-shell.is-open .dvd-disc {
+  .dvd-box-wrapper.is-open .dvd-disc {
     animation-play-state: running;
   }
 
@@ -273,10 +324,10 @@ function formatRating(rating: number) {
     background: conic-gradient(
       from 25deg,
       rgba(255, 255, 255, 0.35),
-      rgba(56, 189, 248, 0.2),
-      rgba(244, 114, 182, 0.22),
-      rgba(255, 255, 255, 0.38),
-      rgba(163, 230, 53, 0.18),
+      rgba(56, 189, 248, 0.22),
+      rgba(244, 114, 182, 0.24),
+      rgba(255, 255, 255, 0.4),
+      rgba(163, 230, 53, 0.2),
       rgba(255, 255, 255, 0.35)
     );
     mix-blend-mode: screen;
