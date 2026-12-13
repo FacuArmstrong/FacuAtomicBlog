@@ -222,4 +222,30 @@ function formatRating(rating: number) {
 
   .ticket-paper {
     background:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(235, 233, 226, 0.9) 5
+      linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(235, 233, 226, 0.9) 50%, rgba(248, 247, 243, 0.95) 100%),
+      #f4f3ef;
+    position: relative;
+    clip-path: polygon(
+      0% 0%, 100% 0%, 100% calc(100% - 6px),
+      97% 100%, 94% calc(100% - 6px), 91% 100%, 88% calc(100% - 6px),
+      85% 100%, 82% calc(100% - 6px), 79% 100%, 76% calc(100% - 6px),
+      73% 100%, 70% calc(100% - 6px), 67% 100%, 64% calc(100% - 6px),
+      61% 100%, 58% calc(100% - 6px), 55% 100%, 52% calc(100% - 6px),
+      49% 100%, 46% calc(100% - 6px), 43% 100%, 40% calc(100% - 6px),
+      37% 100%, 34% calc(100% - 6px), 31% 100%, 28% calc(100% - 6px),
+      25% 100%, 22% calc(100% - 6px), 19% 100%, 16% calc(100% - 6px),
+      13% 100%, 10% calc(100% - 6px), 7% 100%, 4% calc(100% - 6px),
+      0% 100%
+    );
+  }
+
+  .ticket-banner {
+    background-image: repeating-linear-gradient(
+      90deg,
+      #181818 0px,
+      #181818 3px,
+      #2b2b2b 3px,
+      #2b2b2b 4px
+    );
+  }
+</style>
