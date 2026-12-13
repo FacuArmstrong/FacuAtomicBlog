@@ -23,19 +23,20 @@ function formatRating(rating: number) {
     <div class="space-y-6">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold">tickets</h1>
-        <p class="text-sm opacity-80">funciones en sala y pelis en casa (tocá las cajas para abrirlas)</p>
+        <p class="text-sm opacity-80">funciones en sala y pelis en casa</p>
       </div>
 
       {tickets.length === 0 ? (
         <p class="text-sm opacity-70">todavía no cargaste ningún ticket ni caja.</p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-          {tickets.map((item) => {
+          {tickets.map((item, index) => {
             const fechaStr = item.data.date.toLocaleDateString("es-AR", {
               day: "2-digit",
               month: "2-digit",
               year: "numeric",
             });
+            const ticketCode = `TKT-${String(index + 1).padStart(3, "0")}`;
 
             if (item.data.type === "casa") {
               return (
@@ -149,11 +150,19 @@ function formatRating(rating: number) {
             }
 
             return (
-              <article class="ticket-paper mx-auto w-full max-w-[310px] text-[#181818] shadow-lg transition-transform duration-200 hover:-translate-y-1">
+              <article
+                class="ticket-paper relative mx-auto w-full max-w-[310px] cursor-pointer select-none text-[#181818] shadow-lg transition-transform duration-200 hover:-translate-y-1"
+                data-cinema-ticket
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-label={`Ver póster pop-up de ${item.data.title}`}
+              >
                 <div class="px-5 pt-6 pb-3">
-                  <p class="text-[13px] tracking-tight uppercase leading-tight">
-                    TALON ESPECTADOR
-                  </p>
+                  <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight">
+                    <span>TALON ESPECTADOR</span>
+                    <span class="opacity-70">{ticketCode}</span>
+                  </div>
                   <p class="text-[13px] leading-tight mb-1.5">
                     {item.data.cine}
                   </p>
@@ -172,8 +181,13 @@ function formatRating(rating: number) {
                     {fechaStr}{item.data.hora ? ` ${item.data.hora}` : ""}
                   </p>
 
-                  <div class="mt-1.5 inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
-                    {item.data.asiento || "FILA:A BUT:01"}
+                  <div class="mt-1.5 flex items-center justify-between gap-2">
+                    <div class="inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
+                      {item.data.asiento || "FILA:A BUT:01"}
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest opacity-70">
+                      [ PÓSTER ]
+                    </span>
                   </div>
 
                   <p class="mt-1.5 text-[17px] font-bold tracking-tight">
@@ -181,9 +195,36 @@ function formatRating(rating: number) {
                   </p>
                 </div>
 
+                {/* POP-UP CON EL PÓSTER DE LA PELI */}
+                <div class="ticket-popup-card mx-3.5 my-1.5 overflow-hidden rounded-sm border-2 border-[#181818] bg-[#141822] text-white">
+                  <div class="flex items-center justify-between bg-[#181818] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
+                    <span>{item.data.sala || "SALA 01"} · {item.data.asiento || "FILA:A BUT:01"}</span>
+                    <span>{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
+                  </div>
+
+                  <div class="relative aspect-[135/190] w-full overflow-hidden bg-[#0e1118]">
+                    {item.data.poster ? (
+                      <img
+                        src={item.data.poster}
+                        alt={`Póster de ${item.data.title}`}
+                        class="h-full w-full object-cover object-center"
+                      />
+                    ) : (
+                      <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest !text-white/75">
+                        SIN PÓSTER CARGADO · {item.data.title}
+                      </div>
+                    )}
+                  </div>
+
+                  <div class="flex items-center justify-between bg-[#181818] px-3 py-1.5 text-[9.5px] uppercase tracking-wider !text-[#f4f3ef]">
+                    <span class="truncate font-bold">{item.data.title}</span>
+                    <span class="shrink-0 opacity-80">[ CERRAR ]</span>
+                  </div>
+                </div>
+
                 <div class="border-t border-dashed border-[#181818]/70 my-1" />
 
-                <div class="px-5 pt-2.5 pb-6">
+                <div class="ticket-stub px-5 pt-2.5 pb-6">
                   <p class="text-[13.5px] leading-snug">
                     "{item.data.review}"
                   </p>
@@ -209,6 +250,21 @@ function formatRating(rating: number) {
       if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
         toggleCase();
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-cinema-ticket]").forEach((ticket) => {
+    const togglePopup = () => {
+      const isPopped = ticket.classList.toggle("is-popped");
+      ticket.setAttribute("aria-expanded", String(isPopped));
+    };
+
+    ticket.addEventListener("click", togglePopup);
+    ticket.addEventListener("keydown", (event) => {
+      if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        togglePopup();
       }
     });
   });
@@ -403,6 +459,36 @@ function formatRating(rating: number) {
       13% 100%, 10% calc(100% - 6px), 7% 100%, 4% calc(100% - 6px),
       0% 100%
     );
+  }
+
+  /* Pop-up del póster al tocar el ticket */
+  .ticket-popup-card {
+    display: none;
+    box-shadow: 0 10px 22px rgba(24, 24, 24, 0.32);
+  }
+
+  .ticket-paper.is-popped .ticket-popup-card {
+    display: block;
+    animation: ticketPopUp 0.28s cubic-bezier(0.2, 1.15, 0.35, 1) forwards;
+  }
+
+  .ticket-stub {
+    transition: transform 0.25s ease;
+  }
+
+  .ticket-paper.is-popped .ticket-stub {
+    transform: translateY(3px);
+  }
+
+  @keyframes ticketPopUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 
   .ticket-banner {
