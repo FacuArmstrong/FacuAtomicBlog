@@ -56,13 +56,13 @@ function getPalette(raw?: string) {
 }
 ---
 
-<Layout title="Biblioteca" description="Estante libros">
+<Layout title="Biblioteca" description="Estante 3D de libros con lomos de colores, pop-up central y apertura tipo estuche con hojas">
   <Container>
     <div class="space-y-6">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold">biblioteca</h1>
         <p class="text-sm opacity-80">
-         mis libros!!!
+          tocá un lomo para traerlo al centro · tocá la portada para abrirlo como un estuche con hojas
         </p>
       </div>
 
@@ -104,13 +104,13 @@ function getPalette(raw?: string) {
 
     {/* ESCENARIO CENTRAL TIPO ESTUCHE / LIBRO CON HOJAS */}
     <div
-      class="book-stage-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4"
+      class="book-stage-backdrop fixed inset-0 z-50 hidden h-dvh w-screen items-center justify-center overflow-x-clip px-3 py-4"
       data-book-stage
       aria-hidden="true"
     >
-      <div class="book-stage-overlay absolute inset-0" data-stage-close />
+      <div class="book-stage-overlay fixed inset-0" data-stage-close />
 
-      <div class="relative z-10 flex flex-col items-center gap-5">
+      <div class="relative z-10 flex w-full max-w-full flex-col items-center gap-5">
         <div
           class="book-case-scene grosor-medio"
           data-stage-book
@@ -136,14 +136,14 @@ function getPalette(raw?: string) {
               <div class="tray-pages-right" aria-hidden="true" />
 
               <div class="tray-review-sheet">
-                <div class="flex items-center justify-between gap-2 border-b border-black/15 pb-1.5 text-[10px] font-bold uppercase tracking-wider">
+                <div class="flex items-center justify-between gap-1.5 border-b border-black/15 pb-1.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
                   <span class="book-ink-muted truncate" data-book-format></span>
                   <span class="book-ink shrink-0" data-book-rating></span>
                 </div>
 
-                <p class="book-review-text mt-3 text-xs sm:text-[13px] leading-relaxed" data-book-review></p>
+                <p class="book-review-text mt-2.5 sm:mt-3 text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed" data-book-review></p>
 
-                <div class="mt-auto flex items-center justify-end border-t border-black/15 pt-2 text-[9px] font-bold uppercase tracking-wider">
+                <div class="mt-auto flex items-center justify-end border-t border-black/15 pt-1.5 sm:pt-2 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider">
                   <span class="book-ink-muted shrink-0">[ CERRAR ]</span>
                 </div>
               </div>
@@ -159,7 +159,7 @@ function getPalette(raw?: string) {
                   data-book-cover-img
                 />
                 <div
-                  class="flex h-full w-full items-center justify-center p-4 text-center text-xs font-bold uppercase tracking-widest cover-light"
+                  class="flex h-full w-full items-center justify-center p-3 sm:p-4 text-center text-[11px] sm:text-xs font-bold uppercase tracking-widest cover-light"
                   data-book-cover-fallback
                 ></div>
               </div>
@@ -170,16 +170,16 @@ function getPalette(raw?: string) {
 
                 <div class="lid-info-paper">
                   <span class="lid-badge">LIBRO</span>
-                  <p class="lid-book-title mt-3" data-book-title-left></p>
-                  <p class="lid-book-author mt-2" data-book-author-left></p>
-                  <p class="lid-book-meta mt-3" data-book-meta-left></p>
+                  <p class="lid-book-title mt-2.5 sm:mt-3" data-book-title-left></p>
+                  <p class="lid-book-author mt-1.5 sm:mt-2" data-book-author-left></p>
+                  <p class="lid-book-meta mt-2 sm:mt-3" data-book-meta-left></p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-3 text-xs font-mono uppercase tracking-wider">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-wider">
           <button
             type="button"
             class="stage-action-btn rounded-md px-3 py-1.5 font-bold"
@@ -453,37 +453,37 @@ function getPalette(raw?: string) {
 
   /* Escenario central tipo estuche / libro */
   .book-stage-overlay {
-    background-color: rgba(5, 8, 15, 0.78);
-    backdrop-filter: blur(5px);
+    background-color: rgba(5, 8, 15, 0.84) !important;
+    backdrop-filter: blur(6px);
   }
 
   .book-case-scene {
     perspective: 1600px;
-    --panel-w: 224px;
-    --panel-h: 320px;
-    --page-w: 16px;
-    --page-top: 9px;
-    --stack-h: 8px;
+    --panel-w: clamp(144px, 43vw, 224px);
+    --panel-h: clamp(255px, 68vw, 320px);
+    --page-w: clamp(8px, 3vw, 16px);
+    --page-top: clamp(5px, 2vw, 9px);
+    --stack-h: clamp(4px, 1.8vw, 8px);
     --open-shift: calc(var(--panel-w) * 0.5);
     --spine-ink: #f8f7f2;
   }
 
   .book-case-scene.grosor-fino {
-    --page-w: 8px;
-    --page-top: 5px;
-    --stack-h: 4px;
+    --page-w: clamp(6px, 2vw, 8px);
+    --page-top: clamp(4px, 1.4vw, 5px);
+    --stack-h: clamp(3px, 1.2vw, 4px);
   }
 
   .book-case-scene.grosor-medio {
-    --page-w: 16px;
-    --page-top: 9px;
-    --stack-h: 8px;
+    --page-w: clamp(8px, 3vw, 16px);
+    --page-top: clamp(5px, 2vw, 9px);
+    --stack-h: clamp(4px, 1.8vw, 8px);
   }
 
   .book-case-scene.grosor-grueso {
-    --page-w: 28px;
-    --page-top: 15px;
-    --stack-h: 15px;
+    --page-w: clamp(14px, 5vw, 28px);
+    --page-top: clamp(8px, 3vw, 15px);
+    --stack-h: clamp(7px, 2.8vw, 15px);
   }
 
   .book-case-rig {
@@ -688,13 +688,20 @@ function getPalette(raw?: string) {
     width: 100%;
     height: 100%;
     border-radius: 0 7px 7px 0;
-    padding: 15px 15px;
+    padding: 11px 10px;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
     background:
       radial-gradient(ellipse at 0% 50%, rgba(24, 24, 24, 0.14) 0%, rgba(24, 24, 24, 0) 65%),
       linear-gradient(90deg, #e5dcc9 0%, #f5f2ea 12%, #f8f5ee 90%, #e4dbc8 100%) !important;
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52);
+  }
+
+  @media (min-width: 640px) {
+    .tray-review-sheet {
+      padding: 15px 15px;
+    }
   }
 
   /* TAPA CON BISAGRA TIPO DVD: PORTADA ADELANTE, HOJA CON TÍTULO Y AUTOR ADENTRO */
@@ -771,53 +778,95 @@ function getPalette(raw?: string) {
     width: 100%;
     height: 100%;
     border-radius: 7px 0 0 7px;
-    padding: 18px 16px;
+    padding: 12px 10px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    overflow: hidden;
     background:
       radial-gradient(ellipse at 100% 50%, rgba(24, 24, 24, 0.14) 0%, rgba(24, 24, 24, 0) 65%),
       linear-gradient(90deg, #e4dbc8 0%, #f8f5ee 12%, #f5f2ea 88%, #dfd5c2 100%) !important;
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52);
   }
 
+  @media (min-width: 640px) {
+    .lid-info-paper {
+      padding: 18px 16px;
+    }
+  }
+
   .lid-badge {
     display: inline-block;
     width: fit-content;
-    font-size: 8.5px;
+    font-size: 7.5px;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    padding: 2px 6px;
+    letter-spacing: 0.12em;
+    padding: 2px 5px;
     border-radius: 3px;
     background-color: #181818 !important;
     color: #f4f3ef !important;
   }
 
+  @media (min-width: 640px) {
+    .lid-badge {
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      padding: 2px 6px;
+    }
+  }
+
   .lid-book-title {
-    font-size: 16px;
+    font-size: 12px;
     font-weight: 900;
     text-transform: uppercase;
     line-height: 1.15;
+    word-break: break-word;
     color: #181818 !important;
   }
 
+  @media (min-width: 640px) {
+    .lid-book-title {
+      font-size: 16px;
+    }
+  }
+
   .lid-book-author {
-    font-size: 12px;
+    font-size: 9.5px;
     font-weight: 700;
     text-transform: uppercase;
+    word-break: break-word;
     color: rgba(24, 24, 24, 0.8) !important;
   }
 
+  @media (min-width: 640px) {
+    .lid-book-author {
+      font-size: 12px;
+    }
+  }
+
   .lid-book-meta {
-    font-size: 9.5px;
+    font-size: 8px;
     text-transform: uppercase;
     color: rgba(24, 24, 24, 0.65) !important;
+  }
+
+  @media (min-width: 640px) {
+    .lid-book-meta {
+      font-size: 9.5px;
+    }
   }
 
   .book-review-text {
     color: #181818 !important;
     overflow-y: auto;
-    max-height: 195px;
+    max-height: 155px;
+    word-break: break-word;
+  }
+
+  @media (min-width: 640px) {
+    .book-review-text {
+      max-height: 195px;
+    }
   }
 
   .book-ink {
