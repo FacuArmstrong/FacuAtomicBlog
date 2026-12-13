@@ -18,16 +18,16 @@ function formatRating(rating: number) {
 }
 ---
 
-<Layout title="Tickets" description="Archivo de cine tipo Letterboxd en papel térmico">
+<Layout title="Tickets" description="Archivo de cine en ticket y home viewing en caja de DVD">
   <Container>
     <div class="space-y-6">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold">tickets</h1>
-        <p class="text-sm opacity-80">las pelis que fui a ver</p>
+        <p class="text-sm opacity-80">funciones en sala y pelis en casa</p>
       </div>
 
       {tickets.length === 0 ? (
-        <p class="text-sm opacity-70">todavía no imprimiste ningún ticket.</p>
+        <p class="text-sm opacity-70">todavía no cargaste ningún ticket ni caja.</p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
           {tickets.map((item) => {
@@ -36,6 +36,108 @@ function formatRating(rating: number) {
               month: "2-digit",
               year: "numeric",
             });
+
+            if (item.data.type === "casa") {
+              return (
+                <article class="dvd-case mx-auto w-full max-w-[310px] overflow-hidden rounded-md border border-white/15 bg-[#121318] text-[#f4f3ef] shadow-xl transition-transform duration-200 hover:-translate-y-1">
+                  {/* Lomo lateral tipo estuche DVD */}
+                  <div class="flex">
+                    <div class="dvd-spine w-4 shrink-0 border-r border-black/60 bg-gradient-to-b from-[#2b2e38] via-[#171920] to-[#0d0e12]" />
+
+                    <div class="min-w-0 flex-1">
+                      {/* Cabecera plateada estilo DVD Video dosmilero */}
+                      <div class="dvd-header flex items-center justify-between px-3.5 py-2 text-[#111317]">
+                        <div class="flex items-center gap-1.5 font-sans">
+                          <span class="rounded bg-[#111317] px-1.5 py-0.5 text-[11px] font-black tracking-widest text-white">
+                            DVD
+                          </span>
+                          <span class="text-[10px] font-extrabold tracking-wider uppercase">
+                            VIDEO · HOME
+                          </span>
+                        </div>
+                        <span class="rounded border border-black/30 bg-white/70 px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase">
+                          PAL/NTSC
+                        </span>
+                      </div>
+
+                      {/* Portada con póster de la película */}
+                      <div class="relative h-44 w-full overflow-hidden bg-[#1b1e28]">
+                        {item.data.poster ? (
+                          <img
+                            src={item.data.poster}
+                            alt={item.data.title}
+                            class="h-full w-full object-cover object-center opacity-85"
+                          />
+                        ) : (
+                          <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#23293d] via-[#151822] to-[#0b0c10] px-4 text-center text-xs uppercase tracking-widest text-white/50">
+                            NO POSTER
+                          </div>
+                        )}
+
+                        {/* Degradado oscuro inferior para legibilidad */}
+                        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#121318] via-[#121318]/45 to-transparent" />
+
+                        {/* Etiqueta de videoclub arriba a la derecha */}
+                        <div class="absolute top-2.5 right-2.5 rotate-2 rounded-xs border border-black/25 bg-[#ecebe4] px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase text-[#181818] shadow">
+                          FACU VIDEO · CASA
+                        </div>
+
+                        {/* Título y puntaje sobre el póster */}
+                        <div class="absolute right-3.5 bottom-2.5 left-3.5">
+                          <h2 class="text-xl font-black uppercase leading-tight tracking-tight text-white drop-shadow">
+                            {item.data.title}
+                          </h2>
+                          <p class="mt-0.5 text-sm font-bold text-amber-300 drop-shadow">
+                            {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Ficha técnica dosmilera */}
+                      <div class="space-y-2 border-t border-white/10 bg-[#15171f] px-3.5 py-3 text-[11px]">
+                        <div class="grid grid-cols-2 gap-2 border-b border-white/10 pb-2">
+                          <div>
+                            <p class="text-[9px] uppercase tracking-wider text-white/50">
+                              LUGAR / APP
+                            </p>
+                            <p class="truncate font-bold uppercase text-white">
+                              {item.data.cine || "CASA"}
+                            </p>
+                          </div>
+                          <div>
+                            <p class="text-[9px] uppercase tracking-wider text-white/50">
+                              FECHA
+                            </p>
+                            <p class="font-bold text-white">
+                              {fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div class="border-b border-white/10 pb-2">
+                          <p class="text-[9px] uppercase tracking-wider text-white/50">
+                            FORMATO
+                          </p>
+                          <p class="truncate font-bold uppercase text-[#8ACE00]">
+                            {item.data.formato || "HOME VIEWING"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p class="text-[9px] uppercase tracking-wider text-white/50 mb-0.5">
+                            RESEÑA
+                          </p>
+                          <p class="text-[12.5px] leading-snug text-white/90">
+                            "{item.data.review}"
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            }
+
             return (
               <article class="ticket-paper mx-auto w-full max-w-[310px] text-[#181818] shadow-lg transition-transform duration-200 hover:-translate-y-1">
                 <div class="px-5 pt-6 pb-3">
@@ -95,8 +197,12 @@ function formatRating(rating: number) {
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
 
-  .ticket-paper {
+  .ticket-paper,
+  .dvd-case {
     font-family: 'Share Tech Mono', monospace;
+  }
+
+  .ticket-paper {
     background:
       linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(235,233,226,0.9) 50%, rgba(248,247,243,0.95) 100%),
       #f4f3ef;
@@ -122,6 +228,16 @@ function formatRating(rating: number) {
       #181818 3px,
       #2b2b2b 3px,
       #2b2b2b 4px
+    );
+  }
+
+  .dvd-header {
+    background: linear-gradient(
+      180deg,
+      #e5e7eb 0%,
+      #cbd5e1 48%,
+      #94a3b8 52%,
+      #e2e8f0 100%
     );
   }
 </style>
