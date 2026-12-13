@@ -40,7 +40,7 @@ function formatRating(rating: number) {
             if (item.data.type === "casa") {
               return (
                 <article
-                  class="dvd-box-wrapper mx-auto w-full max-w-[300px] cursor-pointer select-none !text-white"
+                  class="dvd-box-wrapper mx-auto w-full max-w-[290px] cursor-pointer select-none !text-white"
                   data-dvd-case
                   role="button"
                   tabindex="0"
@@ -52,12 +52,12 @@ function formatRating(rating: number) {
                     <div class="dvd-spine" aria-hidden="true" />
 
                     {/* INTERIOR DE LA CAJA (bandeja + disco pop-up + reseña) */}
-                    <div class="dvd-tray relative flex flex-col justify-between overflow-hidden rounded-xl p-3.5 !text-white">
+                    <div class="dvd-tray relative flex aspect-[135/190] w-full flex-col justify-between overflow-hidden rounded-xl p-3 !text-white">
                       <div class="case-gloss" aria-hidden="true" />
 
                       {/* Disco con efecto pop-up al abrir */}
-                      <div class="dvd-popup-slot relative z-10 flex flex-col items-center pt-1">
-                        <div class="dvd-disc relative flex h-36 w-36 items-center justify-center rounded-full">
+                      <div class="dvd-popup-slot relative z-10 flex flex-col items-center pt-0.5">
+                        <div class="dvd-disc relative flex h-28 w-28 items-center justify-center rounded-full">
                           {item.data.poster && (
                             <img
                               src={item.data.poster}
@@ -67,58 +67,57 @@ function formatRating(rating: number) {
                           )}
                           <div class="dvd-disc-sheen absolute inset-0 rounded-full" />
                           {/* Anillo transparente y agujero central */}
-                          <div class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/55 bg-white/30">
-                            <div class="h-4 w-4 rounded-full border border-white/65 bg-[#0b1220]" />
+                          <div class="relative z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/55 bg-white/30">
+                            <div class="h-3.5 w-3.5 rounded-full border border-white/65 bg-[#0b1220]" />
                           </div>
-                          <span class="dvd-disc-badge absolute bottom-3 z-10 rounded bg-black/75 px-1.5 py-0.5 text-[7px] font-bold tracking-widest uppercase !text-white">
+                          <span class="dvd-disc-badge absolute bottom-2 z-10 rounded bg-black/75 px-1.5 py-0.5 text-[6.5px] font-bold tracking-widest uppercase !text-white">
                             DVD VIDEO
                           </span>
                         </div>
                       </div>
 
                       {/* Librito / Insert con la reseña */}
-                      <div class="case-booklet relative z-10 rounded-md border border-white/15 bg-[#101624]/95 p-3 !text-white">
-                        <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-1 text-[9px] uppercase tracking-wider">
+                      <div class="case-booklet relative z-10 rounded-md border border-white/15 bg-[#101624]/95 p-2.5 !text-white">
+                        <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-1 text-[8.5px] uppercase tracking-wider">
                           <span class="!text-[#9be7ff]">{item.data.formato || "DVD EDITION"}</span>
                           <span class="!text-white">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
                         </div>
-                        <h3 class="mt-1.5 text-sm font-black uppercase leading-tight !text-white">
+                        <h3 class="mt-1 text-xs font-black uppercase leading-tight !text-white">
                           {item.data.title}
                         </h3>
-                        <p class="mt-0.5 text-[9px] uppercase tracking-wider !text-white/75">
+                        <p class="mt-0.5 text-[8.5px] uppercase tracking-wider !text-white/75">
                           {item.data.cine || "CASA"} · {fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}
                         </p>
-                        <p class="mt-2 max-h-24 overflow-y-auto pr-1 text-[11.5px] leading-snug !text-white/95">
+                        <p class="mt-1.5 max-h-20 overflow-y-auto pr-1 text-[11px] leading-snug !text-white/95">
                           "{item.data.review}"
                         </p>
-                        <p class="mt-2 text-right text-[8.5px] uppercase tracking-widest !text-[#9be7ff]">
+                        <p class="mt-1.5 text-right text-[8px] uppercase tracking-widest !text-[#9be7ff]">
                           [ TOCAR PARA CERRAR ]
                         </p>
                       </div>
                     </div>
 
-                    {/* TAPA FRONTAL COMPLETA (gira como puerta desde la bisagra izquierda) */}
-                    <div class="dvd-lid case-shell absolute inset-0 z-20 rounded-xl p-[6px] !text-white">
+                    {/* TAPA FRONTAL EN PROPORCIÓN DVD 135:190 */}
+                    <div class="dvd-lid case-shell absolute inset-0 z-20 aspect-[135/190] w-full rounded-xl p-[5px] !text-white">
                       <div class="case-gloss" aria-hidden="true" />
 
-                      <div class="relative z-10 flex h-full flex-col overflow-hidden rounded-[8px] bg-[#0e1118] !text-white">
-                        <div class="case-top-band px-3 pt-2 pb-2 !text-white">
-                          <div class="flex items-center justify-between gap-2 text-[9px] font-bold tracking-[0.16em] uppercase">
+                      <div class="relative z-10 flex h-full w-full flex-col overflow-hidden rounded-[8px] bg-[#0e1118] !text-white">
+                        <div class="case-top-band shrink-0 px-2.5 pt-1.5 pb-1.5 !text-white">
+                          <div class="flex items-center justify-between gap-2 text-[8.5px] font-bold tracking-[0.15em] uppercase">
                             <span class="!text-white">{item.data.cine || "CASA"}</span>
                             <span class="!text-white">{fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}</span>
                           </div>
-                          <div class="mt-1 flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[10px] font-black tracking-[0.14em] uppercase">
+                          <div class="mt-1 flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[9.5px] font-black tracking-[0.14em] uppercase">
                             <span class="case-format-label truncate !text-[#9be7ff]">
                               {item.data.formato || "DVD EDITION"}
                             </span>
-                            <span class="shrink-0 rounded bg-white/15 px-1.5 py-0.5 text-[9px] !text-white">
+                            <span class="shrink-0 rounded bg-white/15 px-1.5 py-0.5 text-[8.5px] !text-white">
                               {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
                             </span>
                           </div>
                         </div>
 
-                        {/* Proporción clásica de caja DVD (135mm x 190mm) */}
-                        <div class="relative flex-1 aspect-[135/190] w-full overflow-hidden bg-[#141822]">
+                        <div class="relative min-h-0 flex-1 w-full overflow-hidden bg-[#141822]">
                           {item.data.poster ? (
                             <img
                               src={item.data.poster}
@@ -133,11 +132,11 @@ function formatRating(rating: number) {
 
                           <div class="case-poster-fade pointer-events-none absolute inset-x-0 bottom-0 h-20" />
 
-                          <div class="relative z-10 flex h-full items-end justify-between p-3 !text-white">
+                          <div class="relative z-10 flex h-full items-end justify-between p-2.5 !text-white">
                             <span class="case-poster-title truncate text-xs font-bold uppercase tracking-wider !text-white">
                               {item.data.title}
                             </span>
-                            <span class="shrink-0 rounded border border-white/25 bg-black/60 px-1.5 py-0.5 text-[8.5px] uppercase tracking-widest !text-white">
+                            <span class="shrink-0 rounded border border-white/25 bg-black/60 px-1.5 py-0.5 text-[8px] uppercase tracking-widest !text-white">
                               ABRIR
                             </span>
                           </div>
@@ -243,7 +242,7 @@ function formatRating(rating: number) {
     top: 4px;
     bottom: 4px;
     left: 0;
-    width: 12px;
+    width: 11px;
     border-radius: 10px 0 0 10px;
     background: linear-gradient(
       90deg,
@@ -256,7 +255,6 @@ function formatRating(rating: number) {
   }
 
   .dvd-tray {
-    min-height: 495px;
     border: 1px solid rgba(147, 197, 253, 0.45);
     background:
       radial-gradient(circle at 50% 24%, rgba(59, 130, 246, 0.32) 0%, rgba(15, 23, 42, 0.97) 70%),
@@ -301,7 +299,7 @@ function formatRating(rating: number) {
   }
 
   .dvd-box-wrapper.is-open .dvd-popup-slot {
-    transform: translateY(-8px) translateZ(24px) scale(1.06);
+    transform: translateY(-6px) translateZ(24px) scale(1.05);
     opacity: 1;
   }
 
