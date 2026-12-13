@@ -97,14 +97,14 @@ function getPalette(raw?: string) {
           data-open="false"
         >
           <div class="book-3d-assembly">
-            {/* BLOQUE DE HOJAS CERRADO (costado derecho + canto superior) */}
+            {/* BLOQUE DE HOJAS CERRADO */}
             <div class="pages-block-visible" aria-hidden="true">
               <div class="pages-top-strip" />
               <div class="pages-side-strip" />
               <div class="back-cover-lip" />
             </div>
 
-            {/* LIBRO ABIERTO CON HOJAS CURVADAS Y CAPAS DE PÁGINAS */}
+            {/* LIBRO ABIERTO: TODO HOJAS CON CAPAS SUPERIOR E INFERIOR */}
             <div class="book-open-spread" data-spread-toggle>
               <div class="open-pages-stack-top" aria-hidden="true" />
               <div class="open-pages-stack-bottom" aria-hidden="true" />
@@ -153,10 +153,6 @@ function getPalette(raw?: string) {
                   class="flex h-full w-full items-center justify-center p-4 text-center text-xs font-bold uppercase tracking-widest cover-light"
                   data-book-cover-fallback
                 ></div>
-              </div>
-
-              <div class="cover-inner-board">
-                <span class="inner-board-note">TAPA INTERNA</span>
               </div>
             </div>
           </div>
@@ -561,7 +557,7 @@ function getPalette(raw?: string) {
     text-overflow: ellipsis;
   }
 
-  /* Libro abierto con hojas curvadas y capas de hojas */
+  /* Libro abierto: todo hojas */
   .book-open-spread {
     position: absolute;
     top: 2px;
@@ -620,17 +616,17 @@ function getPalette(raw?: string) {
     width: 100%;
     height: 100%;
     display: flex;
-    border-radius: 3px 8px 8px 3px;
+    border-radius: 4px 8px 8px 4px;
     overflow: hidden;
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52);
   }
 
   .spread-left-page {
-    width: 40%;
+    width: 45%;
     background:
       radial-gradient(ellipse at 100% 50%, rgba(24, 24, 24, 0.14) 0%, rgba(24, 24, 24, 0) 65%),
       linear-gradient(90deg, #dfd5c2 0%, #f5f2ea 18%, #f2ede2 85%, #e3dac7 100%) !important;
-    padding: 14px 12px;
+    padding: 16px 14px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -654,7 +650,7 @@ function getPalette(raw?: string) {
     background:
       radial-gradient(ellipse at 0% 50%, rgba(24, 24, 24, 0.14) 0%, rgba(24, 24, 24, 0) 65%),
       linear-gradient(90deg, #e5dcc9 0%, #f5f2ea 12%, #f8f5ee 88%, #e4dbc8 100%) !important;
-    padding: 14px 16px;
+    padding: 16px 18px;
     display: flex;
     flex-direction: column;
   }
@@ -706,7 +702,7 @@ function getPalette(raw?: string) {
     color: rgba(24, 24, 24, 0.72) !important;
   }
 
-  /* Tapa 3D limpia que gira sobre el lomo */
+  /* Tapa / portada limpia 3D que gira sobre el lomo */
   .book-3d-cover {
     position: absolute;
     inset: 0;
@@ -719,40 +715,20 @@ function getPalette(raw?: string) {
 
   .book-3d-wrapper.is-open .book-3d-cover {
     transform: rotateY(-158deg);
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .cover-front,
-  .cover-inner-board {
+  .cover-front {
     position: absolute;
     inset: 0;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     border-radius: 0 7px 7px 0;
     overflow: hidden;
-  }
-
-  .cover-front {
     background-color: #101624 !important;
     border: 2px solid var(--spine-light);
     box-shadow: 0 14px 28px rgba(0, 0, 0, 0.48);
-  }
-
-  .cover-inner-board {
-    transform: rotateY(180deg);
-    background: linear-gradient(135deg, var(--spine-dark) 0%, var(--spine-main) 100%) !important;
-    border: 2px solid rgba(255, 255, 255, 0.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-  }
-
-  .inner-board-note {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.65) !important;
   }
 
   .cover-light {
