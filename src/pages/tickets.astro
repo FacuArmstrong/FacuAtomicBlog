@@ -75,13 +75,13 @@ function formatRating(rating: number) {
                       )}
 
                       {/* Degradado inferior suave para leer el título y la mini reseña */}
-                      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/95 via-black/65 to-transparent" />
+                      <div class="case-poster-fade pointer-events-none absolute inset-x-0 bottom-0 h-36" />
 
                       <div class="relative z-10 flex h-full flex-col justify-end p-3.5 !text-white">
-                        <h2 class="text-lg font-black uppercase leading-tight tracking-tight !text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+                        <h2 class="case-poster-title text-lg font-black uppercase leading-tight tracking-tight !text-white">
                           {item.data.title}
                         </h2>
-                        <p class="mt-1 line-clamp-3 text-[12px] leading-snug !text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
+                        <p class="case-poster-review mt-1 line-clamp-3 text-[12px] leading-snug !text-white/90">
                           "{item.data.review}"
                         </p>
                       </div>
@@ -148,14 +148,13 @@ function formatRating(rating: number) {
 </Layout>
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+  @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
 
   .ticket-paper,
   .case-shell {
-    font-family: 'Share Tech Mono', monospace;
+    font-family: "Share Tech Mono", monospace;
   }
 
-  /* Carcasa plástica translúcida azulada estilo estuche físico */
   .case-shell {
     position: relative;
     background: linear-gradient(
@@ -166,4 +165,78 @@ function formatRating(rating: number) {
     );
     border: 1px solid rgba(191, 219, 254, 0.55);
     box-shadow:
-      inset 0 1px 1px rgba(255, 25
+      inset 0 1px 1px rgba(255, 255, 255, 0.55),
+      inset 0 -1px 2px rgba(15, 23, 42, 0.7),
+      0 14px 26px rgba(15, 23, 42, 0.28);
+  }
+
+  .case-gloss {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: inherit;
+    background: linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.08) 24%,
+      rgba(255, 255, 255, 0) 46%,
+      rgba(147, 197, 253, 0.14) 76%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  }
+
+  .case-top-band {
+    background: linear-gradient(
+      180deg,
+      rgba(37, 99, 235, 0.65) 0%,
+      rgba(15, 23, 42, 0.92) 100%
+    );
+  }
+
+  .case-poster-fade {
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.95) 0%,
+      rgba(0, 0, 0, 0.65) 55%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  }
+
+  .case-poster-title {
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  }
+
+  .case-poster-review {
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  }
+
+  .ticket-paper {
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(235, 233, 226, 0.9) 50%, rgba(248, 247, 243, 0.95) 100%),
+      #f4f3ef;
+    position: relative;
+    clip-path: polygon(
+      0% 0%, 100% 0%, 100% calc(100% - 6px),
+      97% 100%, 94% calc(100% - 6px), 91% 100%, 88% calc(100% - 6px),
+      85% 100%, 82% calc(100% - 6px), 79% 100%, 76% calc(100% - 6px),
+      73% 100%, 70% calc(100% - 6px), 67% 100%, 64% calc(100% - 6px),
+      61% 100%, 58% calc(100% - 6px), 55% 100%, 52% calc(100% - 6px),
+      49% 100%, 46% calc(100% - 6px), 43% 100%, 40% calc(100% - 6px),
+      37% 100%, 34% calc(100% - 6px), 31% 100%, 28% calc(100% - 6px),
+      25% 100%, 22% calc(100% - 6px), 19% 100%, 16% calc(100% - 6px),
+      13% 100%, 10% calc(100% - 6px), 7% 100%, 4% calc(100% - 6px),
+      0% 100%
+    );
+  }
+
+  .ticket-banner {
+    background-image: repeating-linear-gradient(
+      90deg,
+      #181818 0px,
+      #181818 3px,
+      #2b2b2b 3px,
+      #2b2b2b 4px
+    );
+  }
+</style>
