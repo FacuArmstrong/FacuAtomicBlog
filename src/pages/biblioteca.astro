@@ -143,8 +143,7 @@ function getPalette(raw?: string) {
 
                 <p class="book-review-text mt-3 text-xs sm:text-[13px] leading-relaxed" data-book-review></p>
 
-                <div class="mt-auto flex items-center justify-between gap-2 border-t border-black/15 pt-2 text-[9px] font-bold uppercase tracking-wider">
-                  <span class="book-ink-muted shrink-0" data-book-date></span>
+                <div class="mt-auto flex items-center justify-end border-t border-black/15 pt-2 text-[9px] font-bold uppercase tracking-wider">
                   <span class="book-ink-muted shrink-0">[ CERRAR ]</span>
                 </div>
               </div>
@@ -213,11 +212,6 @@ function getPalette(raw?: string) {
     formato: b.data.formato || "LECTURA",
     rating: typeof b.data.rating === "number" ? b.data.rating : null,
     review: b.data.review,
-    date: new Date(b.data.date).toLocaleDateString("es-AR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }),
   }));
 
   const PALETTES = {
@@ -306,11 +300,10 @@ function getPalette(raw?: string) {
     setText("[data-book-title-left]", book.title);
     setText("[data-book-spine-title]", book.title);
     setText("[data-book-author-left]", book.author);
-    setText("[data-book-format]", `${book.formato} · ${book.grosor.toUpperCase()}`);
-    setText("[data-book-meta-left]", `${book.formato} · ${book.date}`);
+    setText("[data-book-format]", book.formato);
+    setText("[data-book-meta-left]", book.formato);
     setText("[data-book-rating]", formatStars(book.rating));
     setText("[data-book-review]", `"${book.review}"`);
-    setText("[data-book-date]", book.date);
 
     if (imgEl && fallbackEl) {
       if (book.cover) {
@@ -506,7 +499,6 @@ function getPalette(raw?: string) {
     animation: popBookCenter 0.34s cubic-bezier(0.18, 1.15, 0.35, 1) forwards;
   }
 
-  /* Animación de centrado al abrirse: desplaza el libro para que el pliegue central quede al medio */
   .book-case-scene.is-open .book-case-rig {
     transform: translate3d(var(--open-shift), 0, 0);
   }
