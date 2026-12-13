@@ -36,6 +36,7 @@ const SPINE_PALETTES: Record<string, { main: string; light: string; dark: string
   violeta: { main: "#3b235a", light: "#593587", dark: "#231436", accent: "#ddd6fe" },
   ambar: { main: "#6b4414", light: "#96601d", dark: "#40280b", accent: "#fde68a" },
   carbon: { main: "#23262e", light: "#373c48", dark: "#13151a", accent: "#e2e8f0" },
+  blanco: { main: "#f4f3ef", light: "#ffffff", dark: "#dcd9ce", accent: "#fde68a" },
 };
 
 function getPalette(raw?: string) {
@@ -65,14 +66,7 @@ function getPalette(raw?: string) {
           <div class="shelf-row flex flex-wrap items-end justify-center sm:justify-start gap-3 sm:gap-4 pb-3">
             {books.map((book, idx) => {
               const grosor = normalizeGrosor(book.data.grosor);
-              const coverSrc = normalizeCover(book.data.cover);
               const palette = getPalette(book.data.lomoColor);
-              const fechaStr = book.data.date.toLocaleDateString("es-AR", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-              });
-              const hasRating = typeof book.data.rating === "number" && !Number.isNaN(book.data.rating);
 
               return (
                 <div
@@ -120,7 +114,7 @@ function getPalette(raw?: string) {
           data-open="false"
         >
           <div class="book-3d-assembly">
-            {/* BLOQUE DE HOJAS INTERIORES (visible en 3D y al abrir) */}
+            {/* BLOQUE DE HOJAS INTERIORES */}
             <div class="book-pages-block">
               <div class="book-page-sheets" />
               <div class="book-open-spread">
@@ -235,6 +229,7 @@ function getPalette(raw?: string) {
     violeta: { main: "#3b235a", light: "#593587", dark: "#231436", accent: "#ddd6fe" },
     ambar: { main: "#6b4414", light: "#96601d", dark: "#40280b", accent: "#fde68a" },
     carbon: { main: "#23262e", light: "#373c48", dark: "#13151a", accent: "#e2e8f0" },
+    blanco: { main: "#f4f3ef", light: "#ffffff", dark: "#dcd9ce", accent: "#fde68a" },
   };
 
   function resolvePalette(raw) {
@@ -416,6 +411,13 @@ function getPalette(raw?: string) {
     color: #f8f7f2 !important;
     font-size: 9px;
     line-height: 1.1;
+  }
+
+  .book-slot[style*="--spine-main: #f4f3ef"] .spine-tag,
+  .book-slot[style*="--spine-main: #f4f3ef"] .spine-title,
+  .book-slot[style*="--spine-main: #f4f3ef"] .spine-author,
+  .book-3d-wrapper[style*="--spine-main: #f4f3ef"] .spine-3d-label {
+    color: #181818 !important;
   }
 
   .spine-title {
