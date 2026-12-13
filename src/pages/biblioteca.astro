@@ -1,0 +1,348 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+
+const books = (await getCollection("biblioteca"))
+  .filter((b) => !b.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+function renderStars(rating?: number) {
+  if (typeof rating !== "number" || Number.isNaN(rating)) return "";
+  const full = Math.floor(rating);
+  const half = rating % 1 >= 0.5 ? "½" : "";
+  return "★".repeat(full) + half;
+}
+
+function formatRating(rating?: number) {
+  if (typeof rating !== "number" || Number.isNaN(rating)) return "";
+  return Number.isInteger(rating) ? String(rating) : rating.toFixed(1);
+}
+
+function normalizeGrosor(raw?: string): "fino" | "medio" | "grueso" {
+  if (raw === "fino" || raw === "grueso" || raw === "medio") return raw;
+  return "medio";
+}
+
+function normalizeCover(raw?: string): string | null {
+  if (!raw) return null;
+  return raw.startsWith("public/") ? `/${raw.slice("public/".length)}` : raw;
+}
+---
+
+<Layout title="Biblioteca" description="Estante de libros con lomos en tres grosores, portada pop-up y reseña">
+  <Container>
+    <div class="space-y-6">
+      <div class="space-y-1">
+        <h1 class="text-2xl font-bold">biblioteca</h1>
+        <p class="text-sm opacity-80">
+          tocá un lomo para hacer pop-up con la portada · tocá de nuevo para abrir la reseña
+        </p>
+      </div>
+
+      {books.length === 0 ? (
+        <p class="text-sm opacity-70">todavía no cargaste ningún libro en la biblioteca.</p>
+      ) : (
+        <section class="shelf-stage rounded-2xl border border-black/15 p-4 sm:p-6">
+          <div class="shelf-row flex flex-wrap items-end justify-center sm:justify-start gap-3 sm:gap-4 pb-3">
+            {books.map((book) => {
+              const grosor = normalizeGrosor(book.data.grosor);
+              const coverSrc = normalizeCover(book.data.cover);
+              const fechaStr = book.data.date.toLocaleDateString("es-AR", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+              });
+              const hasRating = typeof book.data.rating === "number" && !Number.isNaN(book.data.rating);
+
+              return (
+                <div
+                  class={`shelf-book-unit is-spine grosor-${grosor}`}
+                  data-shelf-book
+                  data-state="spine"
+                  role="button"
+                  tabindex="0"
+                  aria-label={`Libro ${book.data.title} de ${book.data.author}`}
+                >
+                  {/* 1. LOMO EN EL ESTANTE */}
+                  <div class="book-spine-view flex h-full w-full flex-col items-center justify-between rounded-t-md py-3 px-1 text-center">
+                    <span class="book-spine-tag uppercase tracking-widest">
+                      {book.data.formato || grosor}
+                    </span>
+                    <span class="book-spine-title font-bold uppercase tracking-wider">
+                      {book.data.title}
+                    </span>
+                    <span class="book-spine-author truncate w-full uppercase">
+                      {book.data.author}
+                    </span>
+                  </div>
+
+                  {/* 2. POP-UP CON PORTADA */}
+                  <div class="book-popup-view flex h-full w-full flex-col overflow-hidden rounded-lg border-2 border-[#181818]">
+                    <div class="book-dark-bar flex shrink-0 items-center justify-between gap-2 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+                      <span class="book-light-ink truncate">{book.data.author}</span>
+                      <span class="book-accent-ink shrink-0 uppercase">{grosor}</span>
+                    </div>
+
+                    <div class="relative min-h-0 flex-1 w-full overflow-hidden bg-[#0c1018]">
+                      {coverSrc ? (
+                        <img
+                          src={coverSrc}
+                          alt={`Portada de ${book.data.title}`}
+                          class="h-full w-full object-cover object-center"
+                        />
+                      ) : (
+                        <div class="flex h-full w-full items-center justify-center p-4 text-center text-xs font-bold uppercase tracking-widest book-light-ink">
+                          {book.data.title}
+                        </div>
+                      )}
+                    </div>
+
+                    <div class="book-dark-bar flex shrink-0 items-center justify-between gap-2 px-3 py-2 text-[10px] uppercase tracking-wider">
+                      <span class="book-light-ink truncate font-bold">{book.data.title}</span>
+                      <span class="book-accent-ink shrink-0">[ ABRIR RESEÑA ]</span>
+                    </div>
+                  </div>
+
+                  {/* 3. LIBRO ABIERTO CON RESEÑA */}
+                  <div class="book-open-view flex h-full w-full flex-col justify-between overflow-hidden rounded-lg border-2 border-[#181818] p-4">
+                    <div class="space-y-2 min-h-0 flex-1 overflow-y-auto pr-1">
+                      <div class="flex items-center justify-between gap-2 border-b border-black/15 pb-1.5 text-[10px] font-bold uppercase tracking-wider">
+                        <span class="book-paper-ink">{book.data.formato || "LECTURA"} · {grosor}</span>
+                        <span class="book-paper-muted">{fechaStr}</span>
+                      </div>
+
+                      <h2 class="book-paper-ink text-lg font-black uppercase leading-tight">
+                        {book.data.title}
+                      </h2>
+                      <p class="book-paper-muted text-xs font-bold uppercase tracking-wider">
+                        {book.data.author}
+                      </p>
+
+                      {hasRating && (
+                        <p class="book-paper-ink text-sm font-bold">
+                          {renderStars(book.data.rating)} {formatRating(book.data.rating)}/5
+                        </p>
+                      )}
+
+                      <p class="book-paper-ink pt-2 text-xs sm:text-sm leading-relaxed">
+                        "{book.data.review}"
+                      </p>
+                    </div>
+
+                    <div class="mt-3 flex shrink-0 items-center justify-between border-t border-black/15 pt-2 text-[10px] font-bold uppercase tracking-widest">
+                      <span class="book-paper-muted">RESEÑA</span>
+                      <button
+                        type="button"
+                        class="book-close-btn rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                        data-book-reset
+                      >
+                        GUARDAR EN ESTANTE
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div class="shelf-plank h-3 w-full rounded-b-md" aria-hidden="true" />
+        </section>
+      )}
+    </div>
+  </Container>
+</Layout>
+
+<script>
+  document.querySelectorAll("[data-shelf-book]").forEach((unit) => {
+    const cycleState = () => {
+      const current = unit.getAttribute("data-state") || "spine";
+      let next = "popup";
+
+      if (current === "spine") {
+        next = "popup";
+      } else if (current === "popup") {
+        next = "open";
+      } else {
+        next = "spine";
+      }
+
+      unit.setAttribute("data-state", next);
+      unit.classList.remove("is-spine", "is-popup", "is-open");
+      unit.classList.add(`is-${next}`);
+    };
+
+    const resetBtn = unit.querySelector("[data-book-reset]");
+    resetBtn?.addEventListener("click", (event) => {
+      event.stopPropagation();
+      unit.setAttribute("data-state", "spine");
+      unit.classList.remove("is-popup", "is-open");
+      unit.classList.add("is-spine");
+    });
+
+    unit.addEventListener("click", cycleState);
+    unit.addEventListener("keydown", (event) => {
+      if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        cycleState();
+      }
+    });
+  });
+</script>
+
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
+
+  .shelf-stage {
+    font-family: "Share Tech Mono", monospace;
+    background-color: rgba(24, 24, 24, 0.04);
+  }
+
+  .shelf-plank {
+    background: linear-gradient(180deg, #5c3d28 0%, #3b2516 100%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+  }
+
+  /* 3 tamaños distintos de libro en el estante */
+  .shelf-book-unit {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.35s cubic-bezier(0.2, 0.95, 0.3, 1.08), width 0.35s ease, height 0.35s ease;
+  }
+
+  .shelf-book-unit.grosor-fino {
+    width: 34px;
+    height: 196px;
+  }
+
+  .shelf-book-unit.grosor-medio {
+    width: 52px;
+    height: 214px;
+  }
+
+  .shelf-book-unit.grosor-grueso {
+    width: 74px;
+    height: 232px;
+  }
+
+  .shelf-book-unit.is-spine:hover {
+    transform: translateY(-8px);
+  }
+
+  /* Estado 2: pop-up mostrando portada */
+  .shelf-book-unit.is-popup {
+    width: 210px;
+    height: 296px;
+    transform: translateY(-14px) scale(1.03);
+    z-index: 20;
+  }
+
+  /* Estado 3: abierto mostrando reseña */
+  .shelf-book-unit.is-open {
+    width: 270px;
+    height: 310px;
+    transform: translateY(-10px);
+    z-index: 25;
+  }
+
+  .book-spine-view,
+  .book-popup-view,
+  .book-open-view {
+    display: none;
+  }
+
+  .shelf-book-unit.is-spine .book-spine-view {
+    display: flex;
+  }
+
+  .shelf-book-unit.is-popup .book-popup-view {
+    display: flex;
+    animation: bookPop 0.26s cubic-bezier(0.2, 1.15, 0.35, 1) forwards;
+  }
+
+  .shelf-book-unit.is-open .book-open-view {
+    display: flex;
+    animation: bookPop 0.24s cubic-bezier(0.2, 1.15, 0.35, 1) forwards;
+  }
+
+  @keyframes bookPop {
+    from {
+      opacity: 0;
+      transform: scale(0.95) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Lomo con contraste blindado en claro y oscuro */
+  .book-spine-view {
+    background: linear-gradient(90deg, #1d3557 0%, #2b4c7e 55%, #15263e 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 3px 4px 10px rgba(0, 0, 0, 0.28);
+  }
+
+  .grosor-fino .book-spine-view {
+    background: linear-gradient(90deg, #2a4d3b 0%, #3b6b52 55%, #1e382b 100%) !important;
+  }
+
+  .grosor-grueso .book-spine-view {
+    background: linear-gradient(90deg, #4a1c24 0%, #6e2935 55%, #361319 100%) !important;
+  }
+
+  .book-spine-tag,
+  .book-spine-title,
+  .book-spine-author {
+    color: #f8f7f2 !important;
+    font-size: 9px;
+    line-height: 1.1;
+  }
+
+  .book-spine-title {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    max-height: 125px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  /* Pop-up y reseña con colores fijos */
+  .book-popup-view {
+    background-color: #101624 !important;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.38);
+  }
+
+  .book-dark-bar {
+    background-color: #181818 !important;
+  }
+
+  .book-light-ink {
+    color: #f4f3ef !important;
+  }
+
+  .book-accent-ink {
+    color: #9be7ff !important;
+  }
+
+  .book-open-view {
+    background-color: #f4f3ef !important;
+    color: #181818 !important;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .book-paper-ink {
+    color: #181818 !important;
+  }
+
+  .book-paper-muted {
+    color: rgba(24, 24, 24, 0.72) !important;
+  }
+
+  .book-close-btn {
+    background-color: #181818 !important;
+    color: #f4f3ef !important;
+  }
+</style>
