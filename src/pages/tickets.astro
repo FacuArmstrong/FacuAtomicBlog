@@ -55,7 +55,7 @@ function formatRating(rating: number) {
     <div class="space-y-6">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold">tickets</h1>
-        <p class="text-sm opacity-80">funciones en sala y pelis en casa (tocá las cajas o los tickets)</p>
+        <p class="text-sm opacity-80">funciones en sala y pelis en casa</p>
       </div>
 
       {tickets.length === 0 ? (
@@ -189,10 +189,10 @@ function formatRating(rating: number) {
                   <article class="ticket-face ticket-front ticket-paper w-full shadow-lg">
                     <div class="px-5 pt-6 pb-3">
                       <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight">
-                        <span>TALON ESPECTADOR</span>
-                        <span class="opacity-75">{ticketCode}</span>
+                        <span class="ticket-ink">TALON ESPECTADOR</span>
+                        <span class="ticket-ink-muted">{ticketCode}</span>
                       </div>
-                      <p class="text-[13px] leading-tight mb-1.5">
+                      <p class="ticket-ink text-[13px] leading-tight mb-1.5">
                         {item.data.cine}
                       </p>
 
@@ -202,11 +202,11 @@ function formatRating(rating: number) {
                         </span>
                       </div>
 
-                      <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight">
+                      <h2 class="ticket-ink mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight">
                         {item.data.title}
                       </h2>
 
-                      <p class="mt-1 text-[17px] tracking-tight">
+                      <p class="ticket-ink mt-1 text-[17px] tracking-tight">
                         {fechaStr}{item.data.hora ? ` ${item.data.hora}` : ""}
                       </p>
 
@@ -214,7 +214,7 @@ function formatRating(rating: number) {
                         {item.data.asiento || "FILA:A BUT:01"}
                       </div>
 
-                      <p class="mt-1.5 text-[17px] font-bold tracking-tight">
+                      <p class="ticket-ink mt-1.5 text-[17px] font-bold tracking-tight">
                         {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
                       </p>
                     </div>
@@ -222,17 +222,17 @@ function formatRating(rating: number) {
                     <div class="border-t border-dashed border-[#181818]/70 my-1" />
 
                     <div class="px-5 pt-2.5 pb-6">
-                      <p class="text-[13.5px] leading-snug">
+                      <p class="ticket-ink text-[13.5px] leading-snug">
                         "{item.data.review}"
                       </p>
                     </div>
                   </article>
 
                   {/* REVERSO: PÓSTER DE LA PELI */}
-                  <article class="ticket-face ticket-back absolute inset-0 flex h-full w-full flex-col overflow-hidden rounded-md border-2 border-[#181818] bg-[#101624] text-white shadow-xl">
-                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-white/15 bg-[#181818] px-3 py-2 text-[10px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
-                      <span class="truncate">{item.data.cine} · {item.data.sala || "SALA 01"}</span>
-                      <span class="shrink-0">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
+                  <article class="ticket-face ticket-back absolute inset-0 flex h-full w-full flex-col overflow-hidden rounded-md border-2 border-[#181818] shadow-xl">
+                    <div class="ticket-back-bar flex shrink-0 items-center justify-between gap-2 border-b border-white/15 px-3 py-2 text-[10px] font-bold uppercase tracking-wider">
+                      <span class="ticket-back-light truncate">{item.data.cine} · {item.data.sala || "SALA 01"}</span>
+                      <span class="ticket-back-light shrink-0">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
                     </div>
 
                     <div class="relative min-h-0 flex-1 w-full overflow-hidden bg-[#0b0e16]">
@@ -243,15 +243,15 @@ function formatRating(rating: number) {
                           class="h-full w-full object-cover object-center"
                         />
                       ) : (
-                        <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest !text-white/75">
+                        <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest text-white/75">
                           SIN PÓSTER CARGADO · {item.data.title}
                         </div>
                       )}
                     </div>
 
-                    <div class="flex shrink-0 items-center justify-between gap-2 bg-[#181818] px-3 py-2 text-[9.5px] uppercase tracking-wider !text-[#f4f3ef]">
-                      <span class="truncate font-bold">{item.data.title}</span>
-                      <span class="shrink-0 text-[#9be7ff]">[ VOLVER ]</span>
+                    <div class="ticket-back-bar flex shrink-0 items-center justify-between gap-2 px-3 py-2 text-[9.5px] uppercase tracking-wider">
+                      <span class="ticket-back-light truncate font-bold">{item.data.title}</span>
+                      <span class="ticket-back-accent shrink-0">[ VOLVER ]</span>
                     </div>
                   </article>
                 </div>
@@ -490,11 +490,24 @@ function formatRating(rating: number) {
 
   .ticket-back {
     transform: rotateY(180deg);
+    background-color: #101624 !important;
+  }
+
+  .ticket-back-bar {
+    background-color: #181818 !important;
+  }
+
+  .ticket-back-light {
+    color: #f4f3ef !important;
+  }
+
+  .ticket-back-accent {
+    color: #9be7ff !important;
   }
 
   .ticket-paper {
-    background-color: #f4f3ef;
-    color: #181818;
+    background-color: #f4f3ef !important;
+    color: #181818 !important;
     position: relative;
     clip-path: polygon(
       0% 0%, 100% 0%, 100% calc(100% - 6px),
@@ -510,23 +523,31 @@ function formatRating(rating: number) {
     );
   }
 
-  .ticket-paper,
-  .ticket-paper p,
-  .ticket-paper span,
-  .ticket-paper h2 {
-    color: #181818;
+  .ticket-ink {
+    color: #181818 !important;
+  }
+
+  .ticket-ink-muted {
+    color: rgba(24, 24, 24, 0.75) !important;
   }
 
   .ticket-seat-badge {
-    background-color: #181818;
-    color: #f4f3ef;
+    background-color: #181818 !important;
+    color: #f4f3ef !important;
   }
 
   .ticket-banner {
-    background-color: #181818;
+    background-color: #181818 !important;
+    background-image: repeating-linear-gradient(
+      90deg,
+      #181818 0px,
+      #181818 3px,
+      #2b2b2b 3px,
+      #2b2b2b 4px
+    );
   }
 
   .ticket-banner-label {
-    color: #f4f3ef;
+    color: #f4f3ef !important;
   }
 </style>
