@@ -59,4 +59,19 @@ const biblioteca = defineCollection({
   }),
 });
 
-export const collections = { blog, fotos, tickets, biblioteca };
+const musica = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/musica" }),
+  schema: z.object({
+    title: z.string(),
+    artist: z.string(),
+    cover: z.string().optional(),
+    spineImage: z.string().optional(),
+    spotifyUrl: z.string().optional(),
+    rating: z.number().min(0.5).max(5).optional(),
+    review: z.string(),
+    date: z.coerce.date(),
+    draft: z.boolean().optional(),
+  }),
+});
+
+export const collections = { blog, fotos, tickets, biblioteca, musica };
