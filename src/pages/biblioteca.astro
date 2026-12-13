@@ -7,26 +7,9 @@ const books = (await getCollection("biblioteca"))
   .filter((b) => !b.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-function renderStars(rating?: number) {
-  if (typeof rating !== "number" || Number.isNaN(rating)) return "";
-  const full = Math.floor(rating);
-  const half = rating % 1 >= 0.5 ? "½" : "";
-  return "★".repeat(full) + half;
-}
-
-function formatRating(rating?: number) {
-  if (typeof rating !== "number" || Number.isNaN(rating)) return "";
-  return Number.isInteger(rating) ? String(rating) : rating.toFixed(1);
-}
-
 function normalizeGrosor(raw?: string): "fino" | "medio" | "grueso" {
   if (raw === "fino" || raw === "grueso" || raw === "medio") return raw;
   return "medio";
-}
-
-function normalizeCover(raw?: string): string | null {
-  if (!raw) return null;
-  return raw.startsWith("public/") ? `/${raw.slice("public/".length)}` : raw;
 }
 
 const SPINE_PALETTES: Record<string, { main: string; light: string; dark: string; accent: string }> = {
@@ -55,7 +38,7 @@ function getPalette(raw?: string) {
       <div class="space-y-1">
         <h1 class="text-2xl font-bold">biblioteca</h1>
         <p class="text-sm opacity-80">
-          tocá un lomo para traerlo al centro en 3d · tocá de nuevo para abrir las hojas y leer la reseña
+          tocá un lomo para traerlo al centro en 3d · tocá la portada para abrir las hojas y leer la reseña
         </p>
       </div>
 
@@ -99,7 +82,7 @@ function getPalette(raw?: string) {
       )}
     </div>
 
-    {/* MODAL / ESCENARIO CENTRAL 3D */}
+    {/* ESCENARIO CENTRAL 3D */}
     <div
       class="book-stage-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4"
       data-book-stage
@@ -107,38 +90,42 @@ function getPalette(raw?: string) {
     >
       <div class="book-stage-overlay absolute inset-0" data-stage-close />
 
-      <div class="relative z-10 flex flex-col items-center gap-4">
+      <div class="relative z-10 flex flex-col items-center gap-5">
         <div
           class="book-3d-wrapper grosor-medio"
           data-stage-book
           data-open="false"
         >
           <div class="book-3d-assembly">
-            {/* BLOQUE DE HOJAS INTERIORES */}
-            <div class="book-pages-block">
-              <div class="book-page-sheets" />
-              <div class="book-open-spread">
-                <div class="book-left-page">
-                  <div class="left-page-lines">
-                    <span class="left-page-badge">EDICIÓN</span>
-                    <p class="left-page-title" data-book-title-left></p>
-                    <p class="left-page-author" data-book-author-left></p>
-                    <p class="left-page-meta" data-book-meta-left></p>
-                  </div>
+            {/* BLOQUE 3D DE HOJAS INTERIORES (espesor variable según grosor) */}
+            <div class="book-pages-3d">
+              <div class="pages-edge-right" />
+              <div class="pages-edge-bottom" />
+              <div class="pages-top-face" />
+            </div>
+
+            {/* LIBRO ABIERTO CON LOMO CENTRAL Y DOS PÁGINAS */}
+            <div class="book-open-spread" data-spread-toggle>
+              <div class="spread-left-page">
+                <span class="spread-badge">EDICIÓN</span>
+                <p class="spread-title mt-3" data-book-title-left></p>
+                <p class="spread-author mt-1.5" data-book-author-left></p>
+                <p class="spread-meta mt-3" data-book-meta-left></p>
+              </div>
+
+              <div class="spread-center-gutter" aria-hidden="true" />
+
+              <div class="spread-right-page">
+                <div class="flex items-center justify-between gap-2 border-b border-black/15 pb-1.5 text-[10px] font-bold uppercase tracking-wider">
+                  <span class="book-ink-muted truncate" data-book-format></span>
+                  <span class="book-ink shrink-0" data-book-rating></span>
                 </div>
 
-                <div class="book-right-page">
-                  <div class="flex items-center justify-between gap-2 border-b border-black/15 pb-1.5 text-[10px] font-bold uppercase tracking-wider">
-                    <span class="book-ink-muted" data-book-format></span>
-                    <span class="book-ink" data-book-rating></span>
-                  </div>
+                <p class="book-review-text mt-3 text-xs sm:text-[13px] leading-relaxed" data-book-review></p>
 
-                  <p class="book-review-text mt-3 text-xs sm:text-sm leading-relaxed" data-book-review></p>
-
-                  <div class="mt-auto flex items-center justify-between border-t border-black/15 pt-2 text-[9.5px] font-bold uppercase tracking-widest">
-                    <span class="book-ink-muted" data-book-date></span>
-                    <span class="book-ink-muted">[ TOCAR PARA CERRAR ]</span>
-                  </div>
+                <div class="mt-auto flex items-center justify-between gap-2 border-t border-black/15 pt-2 text-[9px] font-bold uppercase tracking-wider">
+                  <span class="book-ink-muted shrink-0" data-book-date></span>
+                  <span class="book-ink-muted shrink-0">[ CERRAR ]</span>
                 </div>
               </div>
             </div>
@@ -148,35 +135,23 @@ function getPalette(raw?: string) {
               <span class="spine-3d-label" data-book-spine-title></span>
             </div>
 
-            {/* TAPA / PORTADA 3D QUE GIRA COMO TAPA REAL */}
+            {/* TAPA / PORTADA LIMPIA 3D */}
             <div class="book-3d-cover" data-cover-toggle>
               <div class="cover-front">
-                <div class="cover-top-bar flex items-center justify-between gap-2 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-wider">
-                  <span class="cover-light truncate" data-book-author></span>
-                  <span class="cover-accent shrink-0" data-book-grosor></span>
-                </div>
-
-                <div class="relative min-h-0 flex-1 w-full overflow-hidden bg-[#0c1018]">
-                  <img
-                    src=""
-                    alt=""
-                    class="h-full w-full object-cover object-center hidden"
-                    data-book-cover-img
-                  />
-                  <div
-                    class="flex h-full w-full items-center justify-center p-4 text-center text-xs font-bold uppercase tracking-widest cover-light"
-                    data-book-cover-fallback
-                  ></div>
-                </div>
-
-                <div class="cover-top-bar flex items-center justify-between gap-2 px-3 py-2 text-[9.5px] uppercase tracking-wider">
-                  <span class="cover-light truncate font-bold" data-book-title></span>
-                  <span class="cover-accent shrink-0">[ ABRIR LIBRO ]</span>
-                </div>
+                <img
+                  src=""
+                  alt=""
+                  class="h-full w-full object-cover object-center hidden"
+                  data-book-cover-img
+                />
+                <div
+                  class="flex h-full w-full items-center justify-center p-4 text-center text-xs font-bold uppercase tracking-widest cover-light"
+                  data-book-cover-fallback
+                ></div>
               </div>
 
               <div class="cover-inner-board">
-                <span class="inner-board-note">CONTRATAPA INTERNA</span>
+                <span class="inner-board-note">TAPA INTERNA</span>
               </div>
             </div>
           </div>
@@ -252,6 +227,7 @@ function getPalette(raw?: string) {
   const stage = document.querySelector("[data-book-stage]");
   const stageBook = document.querySelector("[data-stage-book]");
   const coverToggle = document.querySelector("[data-cover-toggle]");
+  const spreadToggle = document.querySelector("[data-spread-toggle]");
   const toggleOpenBtn = document.querySelector("[data-toggle-open-btn]");
   const closeTriggers = document.querySelectorAll("[data-stage-close]");
 
@@ -277,12 +253,9 @@ function getPalette(raw?: string) {
     stageBook.style.setProperty("--spine-dark", pal.dark);
     stageBook.style.setProperty("--spine-accent", pal.accent);
 
-    setText("[data-book-title]", book.title);
     setText("[data-book-title-left]", book.title);
     setText("[data-book-spine-title]", book.title);
-    setText("[data-book-author]", book.author);
     setText("[data-book-author-left]", book.author);
-    setText("[data-book-grosor]", book.grosor);
     setText("[data-book-format]", `${book.formato} · ${book.grosor.toUpperCase()}`);
     setText("[data-book-meta-left]", `${book.formato} · ${book.date}`);
     setText("[data-book-rating]", formatStars(book.rating));
@@ -334,12 +307,12 @@ function getPalette(raw?: string) {
     toggleBookOpen();
   });
 
-  toggleOpenBtn?.addEventListener("click", (e) => {
+  spreadToggle?.addEventListener("click", (e) => {
     e.stopPropagation();
     toggleBookOpen();
   });
 
-  document.querySelector(".book-open-spread")?.addEventListener("click", (e) => {
+  toggleOpenBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
     toggleBookOpen();
   });
@@ -384,19 +357,16 @@ function getPalette(raw?: string) {
   .book-slot.grosor-fino {
     width: 34px;
     height: 196px;
-    --page-thickness: 12px;
   }
 
   .book-slot.grosor-medio {
     width: 52px;
     height: 214px;
-    --page-thickness: 22px;
   }
 
   .book-slot.grosor-grueso {
     width: 74px;
     height: 232px;
-    --page-thickness: 36px;
   }
 
   .spine-btn {
@@ -432,27 +402,27 @@ function getPalette(raw?: string) {
 
   /* Escenario central 3D */
   .book-stage-overlay {
-    background-color: rgba(5, 8, 15, 0.72);
-    backdrop-filter: blur(4px);
+    background-color: rgba(5, 8, 15, 0.78);
+    backdrop-filter: blur(5px);
   }
 
   .book-3d-wrapper {
-    perspective: 1600px;
-    --book-w: 220px;
-    --book-h: 315px;
-    --page-thickness: 22px;
+    perspective: 1800px;
+    --book-w: 224px;
+    --book-h: 320px;
+    --page-thickness: 18px;
   }
 
   .book-3d-wrapper.grosor-fino {
-    --page-thickness: 12px;
+    --page-thickness: 8px;
   }
 
   .book-3d-wrapper.grosor-medio {
-    --page-thickness: 22px;
+    --page-thickness: 18px;
   }
 
   .book-3d-wrapper.grosor-grueso {
-    --page-thickness: 36px;
+    --page-thickness: 34px;
   }
 
   .book-3d-assembly {
@@ -460,23 +430,24 @@ function getPalette(raw?: string) {
     width: var(--book-w);
     height: var(--book-h);
     transform-style: preserve-3d;
-    transform: rotateY(-22deg) rotateX(6deg);
-    transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.05);
-    animation: popCenter 0.32s cubic-bezier(0.18, 1.15, 0.35, 1) forwards;
+    transform: rotateY(-24deg) rotateX(6deg);
+    transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+    animation: popCenter 0.34s cubic-bezier(0.18, 1.15, 0.35, 1) forwards;
   }
 
+  /* Al abrirse, centramos el libro abierto y suavizamos la rotación */
   .book-3d-wrapper.is-open .book-3d-assembly {
-    transform: rotateY(-8deg) rotateX(4deg) translateX(28px);
+    transform: rotateY(-6deg) rotateX(4deg) translateX(52px);
   }
 
   @keyframes popCenter {
     from {
       opacity: 0;
-      transform: scale(0.75) translateY(24px) rotateY(-25deg);
+      transform: scale(0.76) translateY(24px) rotateY(-26deg);
     }
     to {
       opacity: 1;
-      transform: scale(1) translateY(0) rotateY(-22deg) rotateX(6deg);
+      transform: scale(1) translateY(0) rotateY(-24deg) rotateX(6deg);
     }
   }
 
@@ -490,12 +461,13 @@ function getPalette(raw?: string) {
     transform-origin: right center;
     transform: rotateY(-90deg);
     background: linear-gradient(180deg, var(--spine-light) 0%, var(--spine-main) 50%, var(--spine-dark) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 4px 0 0 4px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    box-shadow: -8px 12px 26px rgba(0, 0, 0, 0.5);
   }
 
   .spine-3d-label {
@@ -507,13 +479,13 @@ function getPalette(raw?: string) {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     white-space: nowrap;
-    max-height: 250px;
+    max-height: 255px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  /* Bloque de hojas */
-  .book-pages-block {
+  /* Bloque 3D de hojas: espesor proporcional a --page-thickness */
+  .book-pages-3d {
     position: absolute;
     top: 4px;
     left: 0;
@@ -522,89 +494,132 @@ function getPalette(raw?: string) {
     transform-style: preserve-3d;
   }
 
-  .book-page-sheets {
+  .pages-edge-right {
+    position: absolute;
+    top: 0;
+    right: calc(var(--page-thickness) * -1);
+    width: var(--page-thickness);
+    height: 100%;
+    transform-origin: left center;
+    transform: rotateY(90deg);
+    border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(
+      90deg,
+      #d8cfbe 0px,
+      #f6f3eb 2px,
+      #cfc4b0 3px
+    ) !important;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .pages-edge-bottom {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--page-thickness) * -1);
+    width: 100%;
+    height: var(--page-thickness);
+    transform-origin: top center;
+    transform: rotateX(-90deg);
+    border-radius: 0 0 3px 3px;
+    background: repeating-linear-gradient(
+      0deg,
+      #cfc4b0 0px,
+      #f7f4ec 2px,
+      #dcd3c2 3px
+    ) !important;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.22);
+  }
+
+  .pages-top-face {
     position: absolute;
     inset: 0;
     border-radius: 0 5px 5px 0;
-    background:
-      repeating-linear-gradient(
-        90deg,
-        #e6dfd1 0px,
-        #f7f4ec 2px,
-        #dfd6c5 3px
-      ) !important;
-    box-shadow:
-      inset 0 0 10px rgba(0, 0, 0, 0.2),
-      0 10px 24px rgba(0, 0, 0, 0.45);
+    background: linear-gradient(90deg, #e2d9c8 0%, #f6f3eb 18%, #f6f3eb 100%) !important;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
   }
 
-  /* Páginas abiertas al girar la tapa */
+  /* Libro abierto con dos páginas y lomo central */
   .book-open-spread {
     position: absolute;
-    inset: 0;
+    top: 3px;
+    left: 0;
+    width: calc(var(--book-w) * 1.78);
+    height: calc(var(--book-h) - 6px);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease 0.16s;
+    transition: opacity 0.28s ease 0.16s;
     display: flex;
-    border-radius: 0 6px 6px 0;
+    border-radius: 3px 8px 8px 3px;
     overflow: hidden;
-    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+    box-shadow:
+      0 20px 40px rgba(0, 0, 0, 0.55),
+      0 var(--page-thickness) 0 -2px #dfd6c5;
+    z-index: 6;
+    cursor: pointer;
   }
 
   .book-3d-wrapper.is-open .book-open-spread {
     opacity: 1;
     pointer-events: auto;
-    width: calc(var(--book-w) * 1.65);
   }
 
-  .book-left-page {
-    width: 42%;
-    background: linear-gradient(90deg, #ded5c3 0%, #f5f2ea 22%, #f5f2ea 100%) !important;
-    border-right: 1px solid rgba(24, 24, 24, 0.25);
-    padding: 12px 10px;
+  .spread-left-page {
+    width: 40%;
+    background: linear-gradient(90deg, #dcd2bf 0%, #f5f2ea 22%, #f5f2ea 100%) !important;
+    padding: 14px 12px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
-  .book-right-page {
+  .spread-center-gutter {
+    width: 10px;
+    flex-shrink: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(24, 24, 24, 0.08) 0%,
+      rgba(24, 24, 24, 0.34) 50%,
+      rgba(24, 24, 24, 0.08) 100%
+    ) !important;
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .spread-right-page {
     flex: 1;
-    background: linear-gradient(90deg, #ece5d5 0%, #f7f4ec 8%, #f7f4ec 100%) !important;
-    padding: 12px 14px;
+    background: linear-gradient(90deg, #e7decb 0%, #f7f4ec 10%, #f7f4ec 100%) !important;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
   }
 
-  .left-page-badge {
+  .spread-badge {
     display: inline-block;
+    width: fit-content;
     font-size: 8px;
     font-weight: 700;
     letter-spacing: 0.14em;
-    padding: 2px 5px;
+    padding: 2px 6px;
     border-radius: 3px;
     background-color: #181818 !important;
     color: #f4f3ef !important;
   }
 
-  .left-page-title {
-    margin-top: 10px;
-    font-size: 13px;
+  .spread-title {
+    font-size: 13.5px;
     font-weight: 900;
     text-transform: uppercase;
     line-height: 1.15;
     color: #181818 !important;
   }
 
-  .left-page-author {
-    margin-top: 6px;
+  .spread-author {
     font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
     color: rgba(24, 24, 24, 0.78) !important;
   }
 
-  .left-page-meta {
-    margin-top: 8px;
+  .spread-meta {
     font-size: 9px;
     text-transform: uppercase;
     color: rgba(24, 24, 24, 0.68) !important;
@@ -613,6 +628,7 @@ function getPalette(raw?: string) {
   .book-review-text {
     color: #181818 !important;
     overflow-y: auto;
+    max-height: 185px;
   }
 
   .book-ink {
@@ -623,19 +639,19 @@ function getPalette(raw?: string) {
     color: rgba(24, 24, 24, 0.72) !important;
   }
 
-  /* Tapa 3D que gira sobre el lomo */
+  /* Tapa 3D limpia que gira sobre el lomo */
   .book-3d-cover {
     position: absolute;
     inset: 0;
     transform-origin: left center;
     transform-style: preserve-3d;
-    transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+    transition: transform 0.62s cubic-bezier(0.2, 0.9, 0.25, 1.05);
     cursor: pointer;
     z-index: 10;
   }
 
   .book-3d-wrapper.is-open .book-3d-cover {
-    transform: rotateY(-152deg);
+    transform: rotateY(-158deg);
   }
 
   .cover-front,
@@ -649,17 +665,15 @@ function getPalette(raw?: string) {
   }
 
   .cover-front {
-    display: flex;
-    flex-direction: column;
     background-color: #101624 !important;
     border: 2px solid var(--spine-light);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.58);
   }
 
   .cover-inner-board {
     transform: rotateY(180deg);
     background: linear-gradient(135deg, var(--spine-dark) 0%, var(--spine-main) 100%) !important;
-    border: 2px solid rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.22);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -674,17 +688,8 @@ function getPalette(raw?: string) {
     color: rgba(255, 255, 255, 0.65) !important;
   }
 
-  .cover-top-bar {
-    background-color: #181818 !important;
-    flex-shrink: 0;
-  }
-
   .cover-light {
     color: #f4f3ef !important;
-  }
-
-  .cover-accent {
-    color: var(--spine-accent, #9be7ff) !important;
   }
 
   .stage-action-btn {
