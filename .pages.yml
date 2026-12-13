@@ -122,3 +122,53 @@ content:
         label: Borrador
         type: boolean
         default: false
+
+  - name: biblioteca
+    label: Biblioteca
+    path: src/content/biblioteca
+    type: collection
+    fields:
+      - name: title
+        label: Título del libro
+        type: string
+        required: true
+      - name: author
+        label: Autor/a
+        type: string
+        required: true
+      - name: cover
+        label: Portada
+        type: image
+        required: false
+      - name: grosor
+        label: Grosor del lomo
+        type: select
+        default: medio
+        options:
+          values:
+            - value: fino
+              label: Fino
+            - value: medio
+              label: Medio
+            - value: grueso
+              label: Grueso
+      - name: formato
+        label: Formato (ej. PAPEL, CÓMIC, EBOOK)
+        type: string
+        required: false
+      - name: rating
+        label: Puntaje (0.5 a 5, opcional)
+        type: number
+        required: false
+      - name: review
+        label: Reseña
+        type: string
+        required: true
+      - name: date
+        label: Fecha
+        type: date
+        required: true
+      - name: draft
+        label: Borrador
+        type: boolean
+        default: false
