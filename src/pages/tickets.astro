@@ -44,13 +44,51 @@ function formatRating(rating: number) {
                   <div class="case-gloss" aria-hidden="true" />
 
                   <div class="relative z-10 overflow-hidden rounded-[8px] bg-[#0e1118] !text-white">
-                    {/* Banda superior estilo estuche físico */}
+                    {/* Banda superior estilo estuche físico + logo Blu-ray Disc */}
                     <div class="case-top-band px-3 pt-2 pb-2.5 !text-white">
-                      <div class="flex items-center justify-between gap-2 text-[9px] font-bold tracking-[0.16em] uppercase">
+                      <div class="flex flex-col items-center justify-center pb-1.5 !text-white">
+                        <svg
+                          viewBox="0 0 160 34"
+                          class="h-7 w-auto !text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]"
+                          role="img"
+                          aria-label="Blu-ray Disc"
+                        >
+                          <path
+                            d="M52 10c14-5 38-6 58 1 9 3 14 7 14 11 0 3-3 5-7 7"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.4"
+                            stroke-linecap="round"
+                          />
+                          <path
+                            d="M44 13c17-6 46-7 70 1 11 4 17 9 17 14"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            opacity="0.85"
+                          />
+                          <text
+                            x="80"
+                            y="20"
+                            text-anchor="middle"
+                            fill="currentColor"
+                            font-family="Arial Black, Impact, sans-serif"
+                            font-size="13"
+                            font-weight="900"
+                            font-style="italic"
+                            letter-spacing="0.4"
+                          >
+                            Blu-ray Disc
+                          </text>
+                        </svg>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[9px] font-bold tracking-[0.16em] uppercase">
                         <span class="!text-white">{item.data.cine || "CASA"}</span>
                         <span class="!text-white">{fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}</span>
                       </div>
-                      <div class="mt-1 flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[10px] font-black tracking-[0.14em] uppercase">
+                      <div class="mt-1 flex items-center justify-between gap-2 pt-0.5 text-[10px] font-black tracking-[0.14em] uppercase">
                         <span class="case-format-label truncate !text-[#9be7ff]">
                           {item.data.formato || "HOME EDITION"}
                         </span>
@@ -189,13 +227,14 @@ function formatRating(rating: number) {
   .case-top-band {
     background: linear-gradient(
       180deg,
-      rgba(37, 99, 235, 0.65) 0%,
+      rgba(37, 99, 235, 0.75) 0%,
       rgba(15, 23, 42, 0.92) 100%
     );
   }
 
   .case-top-band,
-  .case-top-band span {
+  .case-top-band span,
+  .case-top-band svg {
     color: #ffffff;
   }
 
