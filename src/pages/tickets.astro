@@ -23,7 +23,7 @@ function formatRating(rating: number) {
     <div class="space-y-6">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold">tickets</h1>
-        <p class="text-sm opacity-80">funciones en sala y pelis en casa</p>
+        <p class="text-sm opacity-80">funciones en sala y pelis en casa (tocá las cajas para abrirlas)</p>
       </div>
 
       {tickets.length === 0 ? (
@@ -39,95 +39,149 @@ function formatRating(rating: number) {
 
             if (item.data.type === "casa") {
               return (
-                <article class="case-shell mx-auto w-full max-w-[300px] rounded-xl p-[6px] !text-white transition-transform duration-200 hover:-translate-y-1">
+                <article
+                  class="case-shell mx-auto w-full max-w-[300px] cursor-pointer select-none rounded-xl p-[6px] !text-white transition-transform duration-200 hover:-translate-y-1"
+                  data-dvd-case
+                  role="button"
+                  tabindex="0"
+                  aria-expanded="false"
+                  aria-label={`Abrir estuche de ${item.data.title}`}
+                >
                   <div class="case-gloss" aria-hidden="true" />
 
-                  <div class="relative z-10 overflow-hidden rounded-[8px] bg-[#0e1118] !text-white">
-                    <div class="case-top-band px-3 pt-2 pb-2 !text-white">
-                      <div class="flex flex-col items-center justify-center pb-1.5 !text-white">
-                        <svg
-                          viewBox="0 0 180 42"
-                          class="h-8 w-auto !text-white"
-                          role="img"
-                          aria-label="Blu-ray Disc"
-                        >
-                          <path
-                            d="M66 13.5c13-6.2 35-6.8 53 0.5 7.5 3.1 11.5 7.2 10.5 10.8"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.6"
-                            stroke-linecap="round"
-                          />
-                          <path
-                            d="M72 15.5c11-4.6 28-5.1 42 0.4 5.5 2.2 8.2 5 7.5 7.6"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            stroke-linecap="round"
-                            opacity="0.85"
-                          />
-                          <text
-                            x="141"
-                            y="20"
-                            fill="currentColor"
-                            font-family="Arial, sans-serif"
-                            font-size="4.5"
-                            font-weight="700"
-                          >
-                            TM
-                          </text>
-                          <text
-                            x="90"
-                            y="31"
-                            text-anchor="middle"
-                            fill="currentColor"
-                            font-family="Arial Black, Impact, sans-serif"
-                            font-size="14.5"
-                            font-weight="900"
-                            font-style="italic"
-                            letter-spacing="-0.2"
-                          >
-                            Blu-ray Disc
-                          </text>
-                        </svg>
+                  <div class="case-stage relative z-10 overflow-hidden rounded-[8px] bg-[#0a0d14] !text-white">
+                    {/* INTERIOR DE LA CAJA (se ve al abrir la tapa) */}
+                    <div class="case-interior absolute inset-0 flex flex-col justify-between p-3.5 !text-white">
+                      {/* Disco Blu-ray arriba */}
+                      <div class="flex flex-col items-center pt-1">
+                        <div class="dvd-disc relative flex h-36 w-36 items-center justify-center rounded-full">
+                          {item.data.poster && (
+                            <img
+                              src={item.data.poster}
+                              alt=""
+                              class="absolute inset-0 h-full w-full rounded-full object-cover opacity-55"
+                            />
+                          )}
+                          <div class="dvd-disc-sheen absolute inset-0 rounded-full" />
+                          {/* Anillo transparente y agujero central */}
+                          <div class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-white/25 backdrop-blur-xs">
+                            <div class="h-4 w-4 rounded-full border border-white/60 bg-[#0b1220]" />
+                          </div>
+                          <span class="dvd-disc-badge absolute bottom-3 z-10 rounded bg-black/70 px-1.5 py-0.5 text-[7px] font-bold tracking-widest uppercase !text-white">
+                            BLU-RAY
+                          </span>
+                        </div>
                       </div>
 
-                      <div class="flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[9px] font-bold tracking-[0.16em] uppercase">
-                        <span class="!text-white">{item.data.cine || "CASA"}</span>
-                        <span class="!text-white">{fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}</span>
-                      </div>
-                      <div class="mt-1 flex items-center justify-between gap-2 pt-0.5 text-[10px] font-black tracking-[0.14em] uppercase">
-                        <span class="case-format-label truncate !text-[#9be7ff]">
-                          {item.data.formato || "HOME EDITION"}
-                        </span>
-                        <span class="shrink-0 rounded bg-white/15 px-1.5 py-0.5 text-[9px] !text-white">
-                          {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
-                        </span>
+                      {/* Librito / Insert con la reseña */}
+                      <div class="case-booklet relative z-10 rounded-md border border-white/15 bg-[#101624]/95 p-3 !text-white">
+                        <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-1 text-[9px] uppercase tracking-wider">
+                          <span class="!text-[#9be7ff]">{item.data.formato || "HOME EDITION"}</span>
+                          <span class="!text-white">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
+                        </div>
+                        <h3 class="mt-1.5 text-sm font-black uppercase leading-tight !text-white">
+                          {item.data.title}
+                        </h3>
+                        <p class="mt-0.5 text-[9px] uppercase tracking-wider !text-white/75">
+                          {item.data.cine || "CASA"} · {fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}
+                        </p>
+                        <p class="mt-2 max-h-24 overflow-y-auto pr-1 text-[11.5px] leading-snug !text-white/95">
+                          "{item.data.review}"
+                        </p>
+                        <p class="mt-2 text-right text-[8.5px] uppercase tracking-widest !text-[#9be7ff]">
+                          [ TOCAR PARA CERRAR ]
+                        </p>
                       </div>
                     </div>
 
-                    <div class="relative aspect-[3/4.2] w-full overflow-hidden bg-[#141822]">
-                      {item.data.poster ? (
-                        <img
-                          src={item.data.poster}
-                          alt={item.data.title}
-                          class="h-full w-full object-cover object-center"
-                        />
-                      ) : (
-                        <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest !text-white/60">
-                          {item.data.title}
+                    {/* TAPA FRONTAL (gira hacia la izquierda al abrir) */}
+                    <div class="case-front-cover relative z-20 bg-[#0e1118] !text-white">
+                      <div class="case-top-band px-3 pt-2 pb-2 !text-white">
+                        <div class="flex flex-col items-center justify-center pb-1.5 !text-white">
+                          <svg
+                            viewBox="0 0 180 42"
+                            class="h-8 w-auto !text-white"
+                            role="img"
+                            aria-label="Blu-ray Disc"
+                          >
+                            <path
+                              d="M66 13.5c13-6.2 35-6.8 53 0.5 7.5 3.1 11.5 7.2 10.5 10.8"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2.6"
+                              stroke-linecap="round"
+                            />
+                            <path
+                              d="M72 15.5c11-4.6 28-5.1 42 0.4 5.5 2.2 8.2 5 7.5 7.6"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.6"
+                              stroke-linecap="round"
+                              opacity="0.85"
+                            />
+                            <text
+                              x="141"
+                              y="20"
+                              fill="currentColor"
+                              font-family="Arial, sans-serif"
+                              font-size="4.5"
+                              font-weight="700"
+                            >
+                              TM
+                            </text>
+                            <text
+                              x="90"
+                              y="31"
+                              text-anchor="middle"
+                              fill="currentColor"
+                              font-family="Arial Black, Impact, sans-serif"
+                              font-size="14.5"
+                              font-weight="900"
+                              font-style="italic"
+                              letter-spacing="-0.2"
+                            >
+                              Blu-ray Disc
+                            </text>
+                          </svg>
                         </div>
-                      )}
 
-                      <div class="case-poster-fade pointer-events-none absolute inset-x-0 bottom-0 h-36" />
+                        <div class="flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[9px] font-bold tracking-[0.16em] uppercase">
+                          <span class="!text-white">{item.data.cine || "CASA"}</span>
+                          <span class="!text-white">{fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}</span>
+                        </div>
+                        <div class="mt-1 flex items-center justify-between gap-2 pt-0.5 text-[10px] font-black tracking-[0.14em] uppercase">
+                          <span class="case-format-label truncate !text-[#9be7ff]">
+                            {item.data.formato || "HOME EDITION"}
+                          </span>
+                          <span class="shrink-0 rounded bg-white/15 px-1.5 py-0.5 text-[9px] !text-white">
+                            {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
+                          </span>
+                        </div>
+                      </div>
 
-                      <div class="relative z-10 flex h-full flex-col justify-end p-3.5 !text-white">
-                        <h2 class="case-poster-title text-lg font-black uppercase leading-tight tracking-tight !text-white">
-                          {item.data.title}
-                        </h2>
-                        <p class="case-poster-review mt-1 line-clamp-3 text-[12px] leading-snug !text-white/90">
-                          "{item.data.review}"
-                        </p>
+                      <div class="relative aspect-[3/4.2] w-full overflow-hidden bg-[#141822]">
+                        {item.data.poster ? (
+                          <img
+                            src={item.data.poster}
+                            alt={item.data.title}
+                            class="h-full w-full object-cover object-center"
+                          />
+                        ) : (
+                          <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest !text-white/60">
+                            {item.data.title}
+                          </div>
+                        )}
+
+                        <div class="case-poster-fade pointer-events-none absolute inset-x-0 bottom-0 h-20" />
+
+                        <div class="relative z-10 flex h-full items-end justify-between p-3 !text-white">
+                          <span class="case-poster-title truncate text-xs font-bold uppercase tracking-wider !text-white">
+                            {item.data.title}
+                          </span>
+                          <span class="shrink-0 rounded border border-white/25 bg-black/60 px-1.5 py-0.5 text-[8.5px] uppercase tracking-widest !text-white">
+                            ABRIR
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -184,6 +238,23 @@ function formatRating(rating: number) {
   </Container>
 </Layout>
 
+<script>
+  document.querySelectorAll("[data-dvd-case]").forEach((card) => {
+    const toggleCase = () => {
+      const isOpen = card.classList.toggle("is-open");
+      card.setAttribute("aria-expanded", String(isOpen));
+    };
+
+    card.addEventListener("click", toggleCase);
+    card.addEventListener("keydown", (event) => {
+      if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        toggleCase();
+      }
+    });
+  });
+</script>
+
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
 
@@ -207,11 +278,71 @@ function formatRating(rating: number) {
       0 14px 26px rgba(15, 23, 42, 0.28);
   }
 
+  .case-stage {
+    perspective: 1100px;
+  }
+
+  .case-front-cover {
+    transform-origin: left center;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    backface-visibility: hidden;
+  }
+
+  .case-shell.is-open .case-front-cover {
+    transform: rotateY(-108deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .case-interior {
+    background:
+      radial-gradient(circle at 50% 24%, rgba(59, 130, 246, 0.28) 0%, rgba(15, 23, 42, 0.96) 68%),
+      #0b1120;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+  }
+
+  .dvd-disc {
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    background:
+      radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.85) 75%);
+    box-shadow:
+      0 10px 22px rgba(0, 0, 0, 0.75),
+      inset 0 0 14px rgba(255, 255, 255, 0.35);
+    animation: spinDisc 14s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .case-shell.is-open .dvd-disc {
+    animation-play-state: running;
+  }
+
+  .dvd-disc-sheen {
+    background: conic-gradient(
+      from 25deg,
+      rgba(255, 255, 255, 0.35),
+      rgba(56, 189, 248, 0.2),
+      rgba(244, 114, 182, 0.22),
+      rgba(255, 255, 255, 0.38),
+      rgba(163, 230, 53, 0.18),
+      rgba(255, 255, 255, 0.35)
+    );
+    mix-blend-mode: screen;
+  }
+
+  @keyframes spinDisc {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   .case-gloss {
     pointer-events: none;
     position: absolute;
     inset: 0;
-    z-index: 20;
+    z-index: 30;
     border-radius: inherit;
     background: linear-gradient(
       120deg,
@@ -245,18 +376,13 @@ function formatRating(rating: number) {
   .case-poster-fade {
     background: linear-gradient(
       to top,
-      rgba(0, 0, 0, 0.95) 0%,
-      rgba(0, 0, 0, 0.65) 55%,
+      rgba(0, 0, 0, 0.9) 0%,
       rgba(0, 0, 0, 0) 100%
     );
   }
 
   .case-poster-title {
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
-  }
-
-  .case-poster-review {
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
   }
 
   .ticket-paper {
