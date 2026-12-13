@@ -66,6 +66,7 @@ const musica = defineCollection({
     artist: z.string(),
     cover: z.string().optional(),
     spineImage: z.string().optional(),
+    discImage: z.string().optional(),
     spotifyUrl: z.string().optional(),
     rating: z.number().min(0.5).max(5).optional(),
     review: z.string(),
