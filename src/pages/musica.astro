@@ -27,7 +27,7 @@ function normalizeAsset(raw?: string): string {
         <p class="text-sm opacity-70">todavía no cargaste ningún cd en música.</p>
       ) : (
         <section class="cd-rack-stage rounded-2xl border border-black/15 p-4 sm:p-6">
-          <div class="flex flex-wrap items-end justify-center sm:justify-start gap-3 sm:gap-4 pb-3">
+          <div class="flex flex-wrap items-end justify-center sm:justify-start gap-2.5 sm:gap-3 pb-3">
             {cds.map((cd, idx) => {
               const spineImg = normalizeAsset(cd.data.spineImage);
               const coverImg = normalizeAsset(cd.data.cover);
@@ -36,30 +36,26 @@ function normalizeAsset(raw?: string): string {
                 <div class="cd-spine-slot" data-cd-index={idx}>
                   <button
                     type="button"
-                    class="cd-spine-btn relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-t-md px-1 py-3 text-center"
+                    class="cd-spine-btn relative flex h-full w-full items-center justify-center overflow-hidden rounded-t-sm"
                     data-open-cd={idx}
                     aria-label={`Ver ${cd.data.title} de ${cd.data.artist}`}
                   >
                     {spineImg ? (
                       <img
                         src={spineImg}
-                        alt=""
-                        class="absolute inset-0 h-full w-full object-cover object-center"
+                        alt={`Lomo de ${cd.data.title}`}
+                        class="h-full w-full object-cover object-center"
                         loading="lazy"
                       />
                     ) : coverImg ? (
                       <img
                         src={coverImg}
-                        alt=""
-                        class="absolute inset-0 h-full w-full object-cover object-center opacity-45 blur-[1px] scale-110"
+                        alt={`Portada de ${cd.data.title}`}
+                        class="h-full w-full object-cover object-center"
                         loading="lazy"
                       />
                     ) : null}
-                    <span class="cd-spine-scrim" aria-hidden="true" />
                     <span class="cd-spine-gloss" aria-hidden="true" />
-                    <span class="cd-spine-label relative z-10 font-bold uppercase tracking-wider">
-                      {cd.data.title}
-                    </span>
                   </button>
                 </div>
               );
@@ -71,7 +67,7 @@ function normalizeAsset(raw?: string): string {
     </div>
   </Container>
 
-  {/* ESCENARIO CENTRAL DE CAJA DE CD PLASTIFICADA */}
+  {/* ESCENARIO CENTRAL DE CAJA DE CD CUADRADA PLASTIFICADA */}
   <div
     class="cd-stage-backdrop fixed inset-0 z-[9999] hidden h-full w-full items-center justify-center overflow-hidden px-3 py-4"
     data-cd-stage
@@ -79,43 +75,43 @@ function normalizeAsset(raw?: string): string {
   >
     <div class="cd-stage-overlay absolute inset-0 h-full w-full" data-cd-close />
 
-    <div class="relative z-10 flex w-full max-w-2xl flex-col items-center justify-center gap-5">
+    <div class="relative z-10 flex w-full max-w-3xl flex-col items-center justify-center gap-5">
       <div
         class="cd-case-scene"
         data-stage-cd
         data-open="false"
       >
         <div class="cd-case-rig">
-          {/* LOMO IZQUIERDO */}
+          {/* LOMO IZQUIERDO FINO SIN TEXTO ENCIMA */}
           <div class="cd-case-spine" aria-hidden="true">
-            <img src="" alt="" class="hidden h-full w-full object-cover" data-cd-spine-img />
-            <span class="cd-spine-label relative z-10" data-cd-spine-text></span>
+            <img src="" alt="" class="hidden h-full w-full object-cover object-center" data-cd-spine-img />
+            <span class="cd-spine-gloss" aria-hidden="true" />
           </div>
 
-          {/* INTERIOR DE LA CAJA: LIBRITO CON RESEÑA (IZQUIERDA AL ABRIR) + CD EN BANDEJA (DERECHA) */}
+          {/* INTERIOR DE LA CAJA CUADRADA: LIBRITO (IZQUIERDA) + CD CIRCULAR (DERECHA) */}
           <div class="cd-inside-spread">
             {/* LIBRITO / RESEÑA */}
             <div class="cd-booklet-panel" data-cd-toggle>
               <div class="cd-plastic-sheen" aria-hidden="true" />
-              <div class="flex items-center justify-between gap-1.5 border-b border-white/15 pb-1.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+              <div class="relative z-10 flex items-center justify-between gap-2 border-b border-white/20 pb-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider">
                 <span class="cd-accent truncate">LIBRITO</span>
                 <span class="text-white shrink-0" data-cd-rating></span>
               </div>
 
-              <h2 class="mt-2 text-xs sm:text-sm font-black uppercase leading-tight text-white" data-cd-title></h2>
-              <p class="mt-0.5 text-[10px] sm:text-xs font-bold uppercase text-white/75" data-cd-artist></p>
+              <h2 class="relative z-10 mt-2.5 text-xs sm:text-base font-black uppercase leading-snug text-white" data-cd-title></h2>
+              <p class="relative z-10 mt-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-[#bae6fd]" data-cd-artist></p>
 
-              <p class="cd-review-scroll mt-2.5 text-[11px] sm:text-[12.5px] leading-snug sm:leading-relaxed text-white/95" data-cd-review></p>
+              <p class="cd-review-scroll relative z-10 mt-3 text-[11.5px] sm:text-[13.5px] leading-relaxed text-white" data-cd-review></p>
 
-              <div class="mt-auto flex items-center justify-between border-t border-white/15 pt-1.5 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider">
+              <div class="relative z-10 mt-auto flex items-center justify-end border-t border-white/20 pt-2 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
                 <span class="cd-accent">[ CERRAR ]</span>
               </div>
             </div>
 
-            {/* BANDEJA CON EL CD PLASTIFICADO (TOCAR EL CD ABRE SPOTIFY) */}
+            {/* BANDEJA CON EL CD CIRCULAR PLASTIFICADO */}
             <div class="cd-disc-tray">
               <div class="cd-plastic-sheen" aria-hidden="true" />
-              <span class="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-widest text-white/75">
+              <span class="relative z-10 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-white">
                 DISCO · SPOTIFY
               </span>
 
@@ -123,23 +119,21 @@ function normalizeAsset(raw?: string): string {
                 href="#"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="cd-disc-link group relative my-auto flex h-32 w-32 sm:h-40 sm:w-40 items-center justify-center rounded-full"
+                class="cd-disc-circle group relative my-auto flex h-28 w-28 sm:h-40 sm:w-40 items-center justify-center rounded-full"
                 data-cd-spotify-link
                 aria-label="Abrir álbum en Spotify"
               >
-                <span class="cd-disc-artwork absolute inset-1.5 overflow-hidden rounded-full">
-                  <img
-                    src=""
-                    alt=""
-                    class="hidden h-full w-full object-cover opacity-85"
-                    data-cd-disc-img
-                  />
-                  <span class="cd-disc-holo" aria-hidden="true" />
-                </span>
+                <img
+                  src=""
+                  alt=""
+                  class="cd-disc-photo hidden h-full w-full rounded-full object-cover object-center"
+                  data-cd-disc-img
+                />
+                <span class="cd-disc-holo" aria-hidden="true" />
 
-                {/* ARO CENTRAL DEL CD */}
-                <span class="cd-disc-center relative z-10 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full">
-                  <span class="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-full bg-[#0b101b]" />
+                {/* CENTRO DE CD REAL (AGUJERO + ARO) */}
+                <span class="cd-disc-ring relative z-10 flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-full">
+                  <span class="h-3 w-3 sm:h-4 sm:w-4 rounded-full bg-[#070b14] border border-white/50" />
                 </span>
               </a>
 
@@ -155,10 +149,10 @@ function normalizeAsset(raw?: string): string {
             </div>
           </div>
 
-          {/* TAPA PLASTIFICADA FRONTAL (PORTADA) */}
+          {/* TAPA CUADRADA PLASTIFICADA FRONTAL */}
           <div class="cd-front-lid" data-cd-toggle>
             <div class="cd-plastic-sheen" aria-hidden="true" />
-            <div class="relative h-full w-full overflow-hidden rounded-[6px]">
+            <div class="relative h-full w-full overflow-hidden rounded-[5px]">
               <img
                 src=""
                 alt=""
@@ -166,16 +160,13 @@ function normalizeAsset(raw?: string): string {
                 data-cd-cover-img
               />
               <div
-                class="flex h-full w-full flex-col items-center justify-center p-3 text-center text-white"
+                class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-white"
                 data-cd-cover-fallback
               >
                 <span class="text-xs sm:text-sm font-black uppercase" data-cd-fallback-title></span>
-                <span class="mt-1 text-[10px] uppercase opacity-75" data-cd-fallback-artist></span>
+                <span class="mt-1 text-[10px] uppercase text-white/80" data-cd-fallback-artist></span>
               </div>
-              <div class="cd-lid-footer">
-                <span class="truncate font-bold" data-cd-lid-artist></span>
-                <span class="shrink-0 cd-accent">[ ABRIR ]</span>
-              </div>
+              <div class="cd-lid-badge">[ ABRIR ]</div>
             </div>
           </div>
         </div>
@@ -184,14 +175,14 @@ function normalizeAsset(raw?: string): string {
       <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-wider">
         <button
           type="button"
-          class="cd-action-btn rounded-md px-3 py-1.5 font-bold"
+          class="cd-action-btn rounded-md px-3.5 py-1.5 font-bold"
           data-cd-open-btn
         >
           ABRIR / CERRAR CAJA
         </button>
         <button
           type="button"
-          class="cd-action-btn rounded-md px-3 py-1.5 font-bold"
+          class="cd-action-btn rounded-md px-3.5 py-1.5 font-bold"
           data-cd-close
         >
           VOLVER AL RACK
@@ -260,8 +251,6 @@ function normalizeAsset(raw?: string): string {
     setText("[data-cd-artist]", cd.artist);
     setText("[data-cd-review]", `"${cd.review}"`);
     setText("[data-cd-rating]", formatRating(cd.rating));
-    setText("[data-cd-spine-text]", cd.title);
-    setText("[data-cd-lid-artist]", cd.artist);
     setText("[data-cd-fallback-title]", cd.title);
     setText("[data-cd-fallback-artist]", cd.artist);
 
@@ -378,16 +367,16 @@ function normalizeAsset(raw?: string): string {
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
   }
 
-  /* Lomos en el rack con efecto plastificado */
+  /* Lomos finos en el rack, sin texto encima */
   .cd-spine-slot {
-    width: 44px;
+    width: 24px;
     height: 196px;
     transition: transform 0.22s ease;
   }
 
   @media (min-width: 640px) {
     .cd-spine-slot {
-      width: 52px;
+      width: 28px;
       height: 214px;
     }
   }
@@ -399,17 +388,10 @@ function normalizeAsset(raw?: string): string {
   .cd-spine-btn {
     cursor: pointer;
     background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%) !important;
-    border: 1px solid rgba(186, 230, 253, 0.45);
+    border: 1px solid rgba(224, 242, 254, 0.55);
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.5),
       0 6px 14px rgba(0, 0, 0, 0.35);
-  }
-
-  .cd-spine-scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(9, 13, 24, 0.35) 0%, rgba(9, 13, 24, 0.72) 100%);
-    z-index: 2;
   }
 
   .cd-spine-gloss {
@@ -419,29 +401,16 @@ function normalizeAsset(raw?: string): string {
     z-index: 4;
     background: linear-gradient(
       115deg,
-      rgba(255, 255, 255, 0.42) 0%,
-      rgba(255, 255, 255, 0.08) 38%,
-      rgba(255, 255, 255, 0) 65%,
-      rgba(125, 211, 252, 0.25) 100%
+      rgba(255, 255, 255, 0.45) 0%,
+      rgba(255, 255, 255, 0.1) 36%,
+      rgba(255, 255, 255, 0) 64%,
+      rgba(186, 230, 253, 0.28) 100%
     );
   }
 
-  .cd-spine-label {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    color: #ffffff !important;
-    font-size: 10px;
-    letter-spacing: 0.09em;
-    max-height: 174px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-  }
-
-  /* Overlay y caja central plastificada */
+  /* Escenario cuadrado con efecto plastificado */
   .cd-stage-overlay {
-    background-color: rgba(5, 8, 15, 0.85) !important;
+    background-color: rgba(5, 8, 15, 0.86) !important;
     backdrop-filter: blur(6px);
   }
 
@@ -451,16 +420,16 @@ function normalizeAsset(raw?: string): string {
     align-items: center;
     justify-content: center;
     width: 100%;
-    --cd-w: clamp(148px, 43vw, 224px);
-    --cd-h: clamp(240px, 64vw, 290px);
-    --cd-shift: calc(var(--cd-w) * 0.5);
+    --cd-size: clamp(152px, 43vw, 256px);
+    --cd-spine-w: 11px;
+    --cd-shift: calc(var(--cd-size) * 0.5);
   }
 
   .cd-case-rig {
     position: relative;
     flex: 0 0 auto;
-    width: var(--cd-w);
-    height: var(--cd-h);
+    width: var(--cd-size);
+    height: var(--cd-size);
     transform-style: preserve-3d;
     transform: translate3d(0, 0, 0);
     transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -490,24 +459,22 @@ function normalizeAsset(raw?: string): string {
     }
   }
 
+  /* Lomo fino de caja de CD */
   .cd-case-spine {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: -13px;
-    width: 14px;
-    border-radius: 6px 0 0 6px;
+    left: calc(var(--cd-spine-w) * -1);
+    width: var(--cd-spine-w);
+    border-radius: 4px 0 0 4px;
     background: linear-gradient(180deg, #1e293b 0%, #0b1120 100%) !important;
-    border: 1px solid rgba(186, 230, 253, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    border: 1px solid rgba(224, 242, 254, 0.55);
     overflow: hidden;
     z-index: 12;
     transition: opacity 0.2s ease;
   }
 
-  /* Interior abierto: librito a la izquierda, disco a la derecha */
+  /* Interior abierto cuadrado: librito a la izquierda, disco a la derecha */
   .cd-inside-spread {
     position: absolute;
     inset: 0;
@@ -525,22 +492,21 @@ function normalizeAsset(raw?: string): string {
   .cd-booklet-panel {
     position: absolute;
     inset: 0;
-    transform: translateX(calc(var(--cd-w) * -1));
-    border-radius: 8px 0 0 8px;
+    transform: translateX(calc(var(--cd-size) * -1));
+    border-radius: 6px 0 0 6px;
     padding: 11px 10px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     cursor: pointer;
-    background:
-      linear-gradient(145deg, rgba(30, 41, 59, 0.96) 0%, rgba(11, 16, 27, 0.98) 100%) !important;
-    border: 1px solid rgba(186, 230, 253, 0.42);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+    background: linear-gradient(155deg, #182234 0%, #090d16 100%) !important;
+    border: 1px solid rgba(224, 242, 254, 0.55);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
   }
 
   @media (min-width: 640px) {
     .cd-booklet-panel {
-      padding: 15px 14px;
+      padding: 16px 15px;
     }
   }
 
@@ -548,39 +514,43 @@ function normalizeAsset(raw?: string): string {
     position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 6px 6px 0;
     padding: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     overflow: hidden;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.18) 0%, rgba(11, 16, 27, 0.98) 72%) !important;
-    border: 1px solid rgba(186, 230, 253, 0.42);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+    background: radial-gradient(circle at 50% 50%, #162238 0%, #080c14 78%) !important;
+    border: 1px solid rgba(224, 242, 254, 0.55);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
   }
 
-  .cd-disc-link {
-    border: 2px solid rgba(255, 255, 255, 0.65);
-    background: #0f172a;
-    box-shadow:
-      0 10px 22px rgba(0, 0, 0, 0.65),
-      inset 0 0 12px rgba(255, 255, 255, 0.35);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  /* Recorte circular estricto del CD */
+  .cd-disc-circle {
+    border-radius: 9999px !important;
+    clip-path: circle(50% at 50% 50%) !important;
+    -webkit-clip-path: circle(50% at 50% 50%) !important;
+    overflow: hidden !important;
+    background: #090d16;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+    transition: transform 0.25s ease;
     animation: spinCdDisc 9s linear infinite;
     animation-play-state: paused;
   }
 
-  .cd-case-scene.is-open .cd-disc-link {
+  .cd-case-scene.is-open .cd-disc-circle {
     animation-play-state: running;
   }
 
-  .cd-disc-link:hover {
-    transform: scale(1.06);
-    box-shadow:
-      0 14px 28px rgba(56, 189, 248, 0.35),
-      inset 0 0 16px rgba(255, 255, 255, 0.5);
+  .cd-disc-circle:hover {
+    transform: scale(1.05);
+  }
+
+  .cd-disc-photo {
+    border-radius: 9999px !important;
+    clip-path: circle(50% at 50% 50%) !important;
+    -webkit-clip-path: circle(50% at 50% 50%) !important;
   }
 
   @keyframes spinCdDisc {
@@ -599,32 +569,32 @@ function normalizeAsset(raw?: string): string {
     border-radius: 9999px;
     background: conic-gradient(
       from 30deg,
-      rgba(255, 255, 255, 0.35),
-      rgba(56, 189, 248, 0.28),
-      rgba(244, 114, 182, 0.25),
-      rgba(163, 230, 53, 0.24),
-      rgba(255, 255, 255, 0.35)
+      rgba(255, 255, 255, 0.34),
+      rgba(125, 211, 252, 0.26),
+      rgba(244, 114, 182, 0.22),
+      rgba(163, 230, 53, 0.2),
+      rgba(255, 255, 255, 0.34)
     );
     mix-blend-mode: screen;
   }
 
-  .cd-disc-center {
-    background: rgba(255, 255, 255, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.75);
+  .cd-disc-ring {
+    background: rgba(248, 250, 252, 0.85);
+    box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.35);
   }
 
   .cd-spotify-pill {
     position: relative;
-    z-index: 10;
+    z-index: 15;
     background-color: #1db954 !important;
-    color: #07130b !important;
+    color: #06120a !important;
   }
 
   .cd-spotify-pill:hover {
     filter: brightness(1.08);
   }
 
-  /* Tapa frontal plastificada */
+  /* Tapa cuadrada plastificada frontal */
   .cd-front-lid {
     position: absolute;
     inset: 0;
@@ -633,13 +603,13 @@ function normalizeAsset(raw?: string): string {
     transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
     cursor: pointer;
     z-index: 10;
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 6px 6px 0;
     overflow: hidden;
     background: linear-gradient(155deg, #1e293b 0%, #0b101b 100%) !important;
-    border: 1.5px solid rgba(186, 230, 253, 0.65);
+    border: 1.5px solid rgba(224, 242, 254, 0.72);
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.55),
-      0 14px 28px rgba(0, 0, 0, 0.52);
+      inset 0 1px 1px rgba(255, 255, 255, 0.6),
+      0 14px 28px rgba(0, 0, 0, 0.55);
   }
 
   .cd-case-scene.is-open .cd-front-lid {
@@ -656,44 +626,44 @@ function normalizeAsset(raw?: string): string {
     border-radius: inherit;
     background: linear-gradient(
       125deg,
-      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0.34) 0%,
       rgba(255, 255, 255, 0.08) 28%,
-      rgba(255, 255, 255, 0) 50%,
-      rgba(125, 211, 252, 0.18) 78%,
-      rgba(255, 255, 255, 0.24) 100%
+      rgba(255, 255, 255, 0) 52%,
+      rgba(186, 230, 253, 0.16) 78%,
+      rgba(255, 255, 255, 0.22) 100%
     );
   }
 
-  .cd-lid-footer {
+  .cd-lid-badge {
     position: absolute;
-    inset-x: 0;
-    bottom: 0;
-    z-index: 12;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 6px 8px;
-    font-size: 8.5px;
-    text-transform: uppercase;
-    color: #ffffff !important;
-    background: linear-gradient(to top, rgba(5, 8, 15, 0.92) 0%, rgba(5, 8, 15, 0) 100%);
+    right: 8px;
+    bottom: 8px;
+    z-index: 25;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #e0f2fe !important;
+    background-color: rgba(7, 11, 20, 0.85) !important;
+    border: 1px solid rgba(224, 242, 254, 0.45);
   }
 
   .cd-review-scroll {
     overflow-y: auto;
-    max-height: 130px;
+    max-height: 115px;
     word-break: break-word;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   }
 
   @media (min-width: 640px) {
     .cd-review-scroll {
-      max-height: 160px;
+      max-height: 145px;
     }
   }
 
   .cd-accent {
-    color: #9be7ff !important;
+    color: #bae6fd !important;
   }
 
   .cd-action-btn {
