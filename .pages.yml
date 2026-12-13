@@ -192,3 +192,45 @@ content:
         label: Borrador
         type: boolean
         default: false
+
+  - name: musica
+    label: Música
+    path: src/content/musica
+    type: collection
+    fields:
+      - name: title
+        label: Álbum
+        type: string
+        required: true
+      - name: artist
+        label: Artista
+        type: string
+        required: true
+      - name: cover
+        label: Portada del CD
+        type: image
+        required: false
+      - name: spineImage
+        label: Imagen del lomo (opcional)
+        type: image
+        required: false
+      - name: spotifyUrl
+        label: Link del álbum en Spotify
+        type: string
+        required: false
+      - name: rating
+        label: Puntaje (0.5 a 5, opcional)
+        type: number
+        required: false
+      - name: review
+        label: Reseña para el librito
+        type: string
+        required: true
+      - name: date
+        label: Fecha
+        type: date
+        required: true
+      - name: draft
+        label: Borrador
+        type: boolean
+        default: false
