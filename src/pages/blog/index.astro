@@ -1,24 +1,37 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import ArrowCard from "@components/ArrowCard.astro";
 import { BLOG } from "@consts";
 
-const data = (await getCollection("blog"))
-  .filter((post) => !post.data.draft && post.data.type !== "twitt")
+const rawData = (await getCollection("blog"))
+  .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
+const enriched = await Promise.all(
+  rawData.map(async (entry) => {
+    const isTwitt = entry.data.type === "twitt";
+    const rendered = isTwitt ? await render(entry) : null;
+    return {
+      entry,
+      isTwitt,
+      Content: rendered ? rendered.Content : null,
+    };
+  })
+);
+
+type FeedItem = (typeof enriched)[number];
 type Acc = {
-  [year: string]: CollectionEntry<"blog">[];
+  [year: string]: FeedItem[];
 };
 
-const posts = data.reduce((acc: Acc, post) => {
-  const year = post.data.date.getFullYear().toString();
+const posts = enriched.reduce((acc: Acc, item) => {
+  const year = item.entry.data.date.getFullYear().toString();
   if (!acc[year]) {
     acc[year] = [];
   }
-  acc[year].push(post);
+  acc[year].push(item);
   return acc;
 }, {});
 
@@ -38,9 +51,35 @@ const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
                 </div>
                 <div>
                   <ul class="not-prose flex flex-col gap-4">
-                    {posts[year].map((post) => (
+                    {posts[year].map(({ entry, isTwitt, Content }) => (
                       <li>
-                        <ArrowCard entry={post} />
+                        {isTwitt && Content ? (
+                          <div class="twitt-card rounded-xl border border-black/15 bg-white/55 p-4 backdrop-blur-md transition-all dark:border-[#8ACE00]/40 dark:bg-[#0c182c]/80">
+                            <div class="mb-2 flex items-center justify-between text-xs opacity-75">
+                              <span class="font-mono font-semibold">@facuarmstrong</span>
+                              <time datetime={entry.data.date.toISOString()}>
+                                {entry.data.date.toLocaleDateString("es-AR", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </time>
+                            </div>
+                            <div class="prose prose-sm max-w-none text-black dark:prose-invert dark:text-[#eef5f0]">
+                              <Content />
+                            </div>
+                            {entry.data.image && (
+                              <img
+                                src={entry.data.image}
+                                alt=""
+                                class="mt-3 max-h-80 w-full rounded-lg border border-black/10 object-cover dark:border-[#8ACE00]/30"
+                                loading="lazy"
+                              />
+                            )}
+                          </div>
+                        ) : (
+                          <ArrowCard entry={entry} />
+                        )}
                       </li>
                     ))}
                   </ul>
