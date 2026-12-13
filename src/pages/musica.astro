@@ -212,6 +212,7 @@ function normalizeAsset(raw?: string): string {
     artist: c.data.artist,
     cover: normPath(c.data.cover),
     spineImage: normPath(c.data.spineImage),
+    discImage: normPath(c.data.discImage),
     spotifyUrl: c.data.spotifyUrl || "",
     rating: typeof c.data.rating === "number" ? c.data.rating : null,
     review: c.data.review,
@@ -277,7 +278,7 @@ function normalizeAsset(raw?: string): string {
     }
 
     if (discImg) {
-      const discArt = cd.cover || cd.spineImage || "";
+      const discArt = cd.discImage || cd.cover || cd.spineImage || "";
       if (discArt) {
         discImg.setAttribute("src", discArt);
         discImg.setAttribute("alt", `Disco de ${cd.title}`);
