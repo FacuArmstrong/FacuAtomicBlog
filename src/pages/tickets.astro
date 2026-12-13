@@ -23,7 +23,7 @@ function formatRating(rating: number) {
     <div class="space-y-6">
       <div class="space-y-1">
         <h1 class="text-2xl font-bold">tickets</h1>
-        <p class="text-sm opacity-80">funciones en sala y pelis en casa</p>
+        <p class="text-sm opacity-80">funciones en sala y pelis en casa (tocá las cajas o los tickets)</p>
       </div>
 
       {tickets.length === 0 ? (
@@ -49,14 +49,11 @@ function formatRating(rating: number) {
                   aria-label={`Abrir estuche de ${item.data.title}`}
                 >
                   <div class="dvd-box-3d relative w-full">
-                    {/* LOMO IZQUIERDO DE LA CAJA */}
                     <div class="dvd-spine" aria-hidden="true" />
 
-                    {/* INTERIOR DE LA CAJA (bandeja + disco pop-up + reseña) */}
                     <div class="dvd-tray relative flex aspect-[135/190] w-full flex-col justify-between overflow-hidden rounded-xl p-3 !text-white">
                       <div class="case-gloss" aria-hidden="true" />
 
-                      {/* Disco grande con efecto pop-up al abrir */}
                       <div class="dvd-popup-slot relative z-10 flex flex-1 flex-col items-center justify-center py-1">
                         <div class="dvd-disc relative flex h-36 w-36 items-center justify-center rounded-full">
                           {item.data.poster && (
@@ -67,7 +64,6 @@ function formatRating(rating: number) {
                             />
                           )}
                           <div class="dvd-disc-sheen absolute inset-0 rounded-full" />
-                          {/* Anillo transparente y agujero central */}
                           <div class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/55 bg-white/30">
                             <div class="h-4 w-4 rounded-full border border-white/65 bg-[#0b1220]" />
                           </div>
@@ -77,7 +73,6 @@ function formatRating(rating: number) {
                         </div>
                       </div>
 
-                      {/* Librito / Insert con la reseña */}
                       <div class="case-booklet relative z-10 shrink-0 rounded-md border border-white/15 bg-[#101624]/95 p-2.5 !text-white">
                         <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-1 text-[8.5px] uppercase tracking-wider">
                           <span class="!text-[#9be7ff]">{item.data.formato || "DVD EDITION"}</span>
@@ -98,7 +93,6 @@ function formatRating(rating: number) {
                       </div>
                     </div>
 
-                    {/* TAPA FRONTAL EN PROPORCIÓN DVD 135:190 */}
                     <div class="dvd-lid case-shell absolute inset-0 z-20 aspect-[135/190] w-full rounded-xl p-[5px] !text-white">
                       <div class="case-gloss" aria-hidden="true" />
 
@@ -150,86 +144,91 @@ function formatRating(rating: number) {
             }
 
             return (
-              <article
-                class="ticket-paper relative mx-auto w-full max-w-[310px] cursor-pointer select-none text-[#181818] shadow-lg transition-transform duration-200 hover:-translate-y-1"
+              <div
+                class="ticket-flip-scene mx-auto w-full max-w-[310px] cursor-pointer select-none"
                 data-cinema-ticket
                 role="button"
                 tabindex="0"
-                aria-expanded="false"
-                aria-label={`Ver póster pop-up de ${item.data.title}`}
+                aria-pressed="false"
+                aria-label={`Girar ticket para ver el póster de ${item.data.title}`}
               >
-                <div class="px-5 pt-6 pb-3">
-                  <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight">
-                    <span>TALON ESPECTADOR</span>
-                    <span class="opacity-70">{ticketCode}</span>
-                  </div>
-                  <p class="text-[13px] leading-tight mb-1.5">
-                    {item.data.cine}
-                  </p>
-
-                  <div class="ticket-banner my-1.5 flex items-center justify-center bg-[#181818] px-2 py-1.5 text-center">
-                    <span class="text-2xl font-black tracking-widest uppercase !text-[#f4f3ef]">
-                      {item.data.sala || "SALA 01"}
-                    </span>
-                  </div>
-
-                  <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight !text-[#181818]">
-                    {item.data.title}
-                  </h2>
-
-                  <p class="mt-1 text-[17px] tracking-tight">
-                    {fechaStr}{item.data.hora ? ` ${item.data.hora}` : ""}
-                  </p>
-
-                  <div class="mt-1.5 flex items-center justify-between gap-2">
-                    <div class="inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
-                      {item.data.asiento || "FILA:A BUT:01"}
-                    </div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest opacity-70">
-                      [ PÓSTER ]
-                    </span>
-                  </div>
-
-                  <p class="mt-1.5 text-[17px] font-bold tracking-tight">
-                    {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
-                  </p>
-                </div>
-
-                {/* POP-UP CON EL PÓSTER DE LA PELI */}
-                <div class="ticket-popup-card mx-3.5 my-1.5 overflow-hidden rounded-sm border-2 border-[#181818] bg-[#141822] text-white">
-                  <div class="flex items-center justify-between bg-[#181818] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
-                    <span>{item.data.sala || "SALA 01"} · {item.data.asiento || "FILA:A BUT:01"}</span>
-                    <span>{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
-                  </div>
-
-                  <div class="relative aspect-[135/190] w-full overflow-hidden bg-[#0e1118]">
-                    {item.data.poster ? (
-                      <img
-                        src={item.data.poster}
-                        alt={`Póster de ${item.data.title}`}
-                        class="h-full w-full object-cover object-center"
-                      />
-                    ) : (
-                      <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest !text-white/75">
-                        SIN PÓSTER CARGADO · {item.data.title}
+                <div class="ticket-flip-card relative w-full">
+                  {/* FRENTE: TALÓN DE CINE */}
+                  <article class="ticket-face ticket-front ticket-paper w-full text-[#181818] shadow-lg">
+                    <div class="px-5 pt-6 pb-3">
+                      <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight">
+                        <span>TALON ESPECTADOR</span>
+                        <span class="opacity-70">{ticketCode}</span>
                       </div>
-                    )}
-                  </div>
+                      <p class="text-[13px] leading-tight mb-1.5">
+                        {item.data.cine}
+                      </p>
 
-                  <div class="flex items-center justify-between bg-[#181818] px-3 py-1.5 text-[9.5px] uppercase tracking-wider !text-[#f4f3ef]">
-                    <span class="truncate font-bold">{item.data.title}</span>
-                    <span class="shrink-0 opacity-80">[ CERRAR ]</span>
-                  </div>
+                      <div class="ticket-banner my-1.5 flex items-center justify-center bg-[#181818] px-2 py-1.5 text-center">
+                        <span class="text-2xl font-black tracking-widest uppercase !text-[#f4f3ef]">
+                          {item.data.sala || "SALA 01"}
+                        </span>
+                      </div>
+
+                      <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight !text-[#181818]">
+                        {item.data.title}
+                      </h2>
+
+                      <p class="mt-1 text-[17px] tracking-tight">
+                        {fechaStr}{item.data.hora ? ` ${item.data.hora}` : ""}
+                      </p>
+
+                      <div class="mt-1.5 flex items-center justify-between gap-2">
+                        <div class="inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
+                          {item.data.asiento || "FILA:A BUT:01"}
+                        </div>
+                        <span class="rounded border border-[#181818]/40 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                          [ GIRAR ]
+                        </span>
+                      </div>
+
+                      <p class="mt-1.5 text-[17px] font-bold tracking-tight">
+                        {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
+                      </p>
+                    </div>
+
+                    <div class="border-t border-dashed border-[#181818]/70 my-1" />
+
+                    <div class="px-5 pt-2.5 pb-6">
+                      <p class="text-[13.5px] leading-snug">
+                        "{item.data.review}"
+                      </p>
+                    </div>
+                  </article>
+
+                  {/* REVERSO: PÓSTER DE LA PELI */}
+                  <article class="ticket-face ticket-back absolute inset-0 flex flex-col overflow-hidden rounded-md border-2 border-[#181818] bg-[#101624] text-white shadow-xl">
+                    <div class="flex items-center justify-between gap-2 border-b border-white/15 bg-[#181818] px-3 py-2 text-[10px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
+                      <span class="truncate">{item.data.cine} · {item.data.sala || "SALA 01"}</span>
+                      <span class="shrink-0">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
+                    </div>
+
+                    <div class="relative min-h-0 flex-1 w-full overflow-hidden bg-[#0b0e16]">
+                      {item.data.poster ? (
+                        <img
+                          src={item.data.poster}
+                          alt={`Póster de ${item.data.title}`}
+                          class="h-full w-full object-cover object-center"
+                        />
+                      ) : (
+                        <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest !text-white/75">
+                          SIN PÓSTER CARGADO · {item.data.title}
+                        </div>
+                      )}
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 bg-[#181818] px-3 py-2 text-[9.5px] uppercase tracking-wider !text-[#f4f3ef]">
+                      <span class="truncate font-bold">{item.data.title}</span>
+                      <span class="shrink-0 text-[#9be7ff]">[ VOLVER ]</span>
+                    </div>
+                  </article>
                 </div>
-
-                <div class="border-t border-dashed border-[#181818]/70 my-1" />
-
-                <div class="ticket-stub px-5 pt-2.5 pb-6">
-                  <p class="text-[13.5px] leading-snug">
-                    "{item.data.review}"
-                  </p>
-                </div>
-              </article>
+              </div>
             );
           })}
         </div>
@@ -255,16 +254,16 @@ function formatRating(rating: number) {
   });
 
   document.querySelectorAll("[data-cinema-ticket]").forEach((ticket) => {
-    const togglePopup = () => {
-      const isPopped = ticket.classList.toggle("is-popped");
-      ticket.setAttribute("aria-expanded", String(isPopped));
+    const toggleFlip = () => {
+      const isFlipped = ticket.classList.toggle("is-flipped");
+      ticket.setAttribute("aria-pressed", String(isFlipped));
     };
 
-    ticket.addEventListener("click", togglePopup);
+    ticket.addEventListener("click", toggleFlip);
     ticket.addEventListener("keydown", (event) => {
       if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
-        togglePopup();
+        toggleFlip();
       }
     });
   });
@@ -273,7 +272,7 @@ function formatRating(rating: number) {
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
 
-  .ticket-paper,
+  .ticket-flip-scene,
   .case-shell,
   .dvd-tray {
     font-family: "Share Tech Mono", monospace;
@@ -292,7 +291,6 @@ function formatRating(rating: number) {
     transform-style: preserve-3d;
   }
 
-  /* Lomo lateral que acompaña la apertura de la tapa */
   .dvd-spine {
     position: absolute;
     top: 4px;
@@ -320,7 +318,6 @@ function formatRating(rating: number) {
       0 14px 26px rgba(15, 23, 42, 0.32);
   }
 
-  /* Tapa frontal que gira como bisagra real desde la izquierda */
   .dvd-lid {
     transform-origin: left center;
     transform-style: preserve-3d;
@@ -345,7 +342,6 @@ function formatRating(rating: number) {
     border: 1px solid rgba(191, 219, 254, 0.65);
   }
 
-  /* Efecto pop-up del disco al abrir el estuche */
   .dvd-popup-slot {
     transform: translateY(10px) translateZ(0) scale(0.94);
     opacity: 0.4;
@@ -442,6 +438,34 @@ function formatRating(rating: number) {
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
   }
 
+  /* Salto + giro 3D del ticket */
+  .ticket-flip-scene {
+    perspective: 1200px;
+    transition: transform 0.2s ease;
+  }
+
+  .ticket-flip-scene:hover {
+    transform: translateY(-4px);
+  }
+
+  .ticket-flip-card {
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.2, 0.95, 0.3, 1.08);
+  }
+
+  .ticket-flip-scene.is-flipped .ticket-flip-card {
+    transform: translateY(-10px) scale(1.03) rotateY(180deg);
+  }
+
+  .ticket-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .ticket-back {
+    transform: rotateY(180deg);
+  }
+
   .ticket-paper {
     background:
       linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(235, 233, 226, 0.9) 50%, rgba(248, 247, 243, 0.95) 100%),
@@ -459,36 +483,6 @@ function formatRating(rating: number) {
       13% 100%, 10% calc(100% - 6px), 7% 100%, 4% calc(100% - 6px),
       0% 100%
     );
-  }
-
-  /* Pop-up del póster al tocar el ticket */
-  .ticket-popup-card {
-    display: none;
-    box-shadow: 0 10px 22px rgba(24, 24, 24, 0.32);
-  }
-
-  .ticket-paper.is-popped .ticket-popup-card {
-    display: block;
-    animation: ticketPopUp 0.28s cubic-bezier(0.2, 1.15, 0.35, 1) forwards;
-  }
-
-  .ticket-stub {
-    transition: transform 0.25s ease;
-  }
-
-  .ticket-paper.is-popped .ticket-stub {
-    transform: translateY(3px);
-  }
-
-  @keyframes ticketPopUp {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
   }
 
   .ticket-banner {
