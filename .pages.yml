@@ -214,6 +214,10 @@ content:
         label: Imagen del lomo (opcional)
         type: image
         required: false
+      - name: discImage
+        label: Imagen del disco / CD (opcional)
+        type: image
+        required: false
       - name: spotifyUrl
         label: Link del álbum en Spotify
         type: string
