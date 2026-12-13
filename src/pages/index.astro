@@ -1,7 +1,7 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
-import { HOME, SOCIALS } from "@consts";
+import { SITE, HOME, SOCIALS } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
 import { getCollection, render } from "astro:content";
@@ -28,13 +28,13 @@ function normalizeAssetPath(raw?: string): string | undefined {
   return raw.startsWith("public/") ? `/${raw.slice("public/".length)}` : raw;
 }
 
-function parseDateSafe(raw: any): Date | null {
+function parseDateSafe(raw: unknown): Date | null {
   if (!raw) return null;
-  const d = raw instanceof Date ? raw : new Date(raw);
+  const d = raw instanceof Date ? raw : new Date(raw as string | number);
   return Number.isNaN(d.valueOf()) ? null : d;
 }
 
-function getDateTimeValue(rawDate: any, horaStr?: string): number {
+function getDateTimeValue(rawDate: unknown, horaStr?: string): number {
   const baseDate = parseDateSafe(rawDate);
   if (!baseDate) return NaN;
 
@@ -53,9 +53,9 @@ function getDateTimeValue(rawDate: any, horaStr?: string): number {
 const allItems: UnifiedFeedItem[] = [];
 
 // 1. BLOG Y TWITTS
-const blogEntries = (await getCollection("blog")).filter((post: any) => !post.data.draft);
+const blogEntries = (await getCollection("blog")).filter((post) => !post.data.draft);
 for (const entry of blogEntries) {
-  const dt = parseDateSafe(entry.data.date ?? entry.data.fecha);
+  const dt = parseDateSafe(entry.data.date);
   if (!dt) continue;
 
   const isTwitt = entry.data.type === "twitt";
@@ -84,9 +84,9 @@ for (const entry of blogEntries) {
 
 // 2. BIBLIOTECA
 try {
-  const books = (await getCollection("biblioteca")).filter((b: any) => !b.data.draft);
+  const books = (await getCollection("biblioteca")).filter((b) => !b.data.draft);
   for (const book of books) {
-    const dt = parseDateSafe(book.data.date ?? book.data.fecha);
+    const dt = parseDateSafe(book.data.date);
     if (!dt) continue;
 
     allItems.push({
@@ -107,10 +107,10 @@ try {
 
 // 3. FOTOS
 try {
-  const photos = (await getCollection("fotos")).filter((f: any) => !f.data.draft);
+  const photos = (await getCollection("fotos")).filter((f) => !f.data.draft);
   for (let i = 0; i < photos.length; i++) {
     const photo = photos[i];
-    const dt = parseDateSafe(photo.data.date ?? photo.data.fecha);
+    const dt = parseDateSafe(photo.data.date);
     if (!dt) continue;
 
     allItems.push({
@@ -131,12 +131,11 @@ try {
 
 // 4. TICKETS
 try {
-  const tickets = (await getCollection("tickets")).filter((t: any) => !t.data.draft);
+  const tickets = (await getCollection("tickets")).filter((t) => !t.data.draft);
   for (let i = 0; i < tickets.length; i++) {
     const t = tickets[i];
-    const rawDate = t.data.date ?? t.data.fecha;
-    const dt = parseDateSafe(rawDate);
-    const sortVal = getDateTimeValue(rawDate, t.data.hora);
+    const dt = parseDateSafe(t.data.date);
+    const sortVal = getDateTimeValue(t.data.date, t.data.hora);
     if (!dt || Number.isNaN(sortVal)) continue;
 
     const placeOrFormat =
