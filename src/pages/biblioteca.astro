@@ -22,6 +22,30 @@ const SPINE_PALETTES: Record<string, { main: string; light: string; dark: string
   blanco: { main: "#f4f3ef", light: "#ffffff", dark: "#dcd9ce", accent: "#fde68a" },
 };
 
+function isLightHex(hex: string): boolean {
+  let clean = hex.replace("#", "").trim();
+  if (clean.length === 3 || clean.length === 4) {
+    clean = clean
+      .slice(0, 3)
+      .split("")
+      .map((c) => c + c)
+      .join("");
+  } else if (clean.length >= 6) {
+    clean = clean.slice(0, 6);
+  } else {
+    return false;
+  }
+
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  if ([r, g, b].some((v) => Number.isNaN(v))) return false;
+
+  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  return luminance > 0.42;
+}
+
 function getPalette(raw?: string) {
   const key = (raw || "azul").toLowerCase().trim();
   if (SPINE_PALETTES[key]) return SPINE_PALETTES[key];
@@ -50,27 +74,23 @@ function getPalette(raw?: string) {
             {books.map((book, idx) => {
               const grosor = normalizeGrosor(book.data.grosor);
               const palette = getPalette(book.data.lomoColor);
+              const lightSpine = isLightHex(palette.main);
+              const inkColor = lightSpine ? "#181818" : "#f8f7f2";
 
               return (
                 <div
-                  class={`book-slot grosor-${grosor}`}
+                  class={`book-slot grosor-${grosor} ${lightSpine ? "spine-is-light" : "spine-is-dark"}`}
                   data-book-index={idx}
-                  style={`--spine-main: ${palette.main}; --spine-light: ${palette.light}; --spine-dark: ${palette.dark}; --spine-accent: ${palette.accent};`}
+                  style={`--spine-main: ${palette.main}; --spine-light: ${palette.light}; --spine-dark: ${palette.dark}; --spine-accent: ${palette.accent}; --spine-ink: ${inkColor};`}
                 >
                   <button
                     type="button"
-                    class="spine-btn flex h-full w-full flex-col items-center justify-between rounded-t-md px-1 py-3 text-center"
+                    class="spine-btn flex h-full w-full flex-col items-center justify-center rounded-t-md px-1 py-3 text-center"
                     data-open-book={idx}
                     aria-label={`Ver ${book.data.title} de ${book.data.author}`}
                   >
-                    <span class="spine-tag uppercase tracking-widest">
-                      {book.data.formato || grosor}
-                    </span>
                     <span class="spine-title font-bold uppercase tracking-wider">
                       {book.data.title}
-                    </span>
-                    <span class="spine-author w-full truncate uppercase">
-                      {book.data.author}
                     </span>
                   </button>
                 </div>
@@ -210,6 +230,31 @@ function getPalette(raw?: string) {
     blanco: { main: "#f4f3ef", light: "#ffffff", dark: "#dcd9ce", accent: "#fde68a" },
   };
 
+  function isLightHex(hex) {
+    if (!hex || typeof hex !== "string") return false;
+    let clean = hex.replace("#", "").trim();
+    if (clean.length === 3 || clean.length === 4) {
+      clean = clean
+        .slice(0, 3)
+        .split("")
+        .map((c) => c + c)
+        .join("");
+    } else if (clean.length >= 6) {
+      clean = clean.slice(0, 6);
+    } else {
+      return false;
+    }
+
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    if ([r, g, b].some((v) => Number.isNaN(v))) return false;
+
+    const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+    return luminance > 0.42;
+  }
+
   function resolvePalette(raw) {
     const key = (raw || "azul").toLowerCase().trim();
     if (PALETTES[key]) return PALETTES[key];
@@ -247,6 +292,7 @@ function getPalette(raw?: string) {
     if (!book || !stage || !stageBook) return;
 
     const pal = resolvePalette(book.lomoColor);
+    const ink = isLightHex(pal.main) ? "#181818" : "#f8f7f2";
     stageBook.classList.remove("grosor-fino", "grosor-medio", "grosor-grueso", "is-open", "is-entering");
     stageBook.classList.add(`grosor-${book.grosor}`, "is-entering");
     stageBook.setAttribute("data-open", "false");
@@ -255,6 +301,7 @@ function getPalette(raw?: string) {
     stageBook.style.setProperty("--spine-light", pal.light);
     stageBook.style.setProperty("--spine-dark", pal.dark);
     stageBook.style.setProperty("--spine-accent", pal.accent);
+    stageBook.style.setProperty("--spine-ink", ink);
 
     setText("[data-book-title-left]", book.title);
     setText("[data-book-spine-title]", book.title);
@@ -356,6 +403,7 @@ function getPalette(raw?: string) {
     cursor: pointer;
     user-select: none;
     transition: transform 0.22s ease;
+    --spine-ink: #f8f7f2;
   }
 
   .book-slot:hover {
@@ -363,18 +411,18 @@ function getPalette(raw?: string) {
   }
 
   .book-slot.grosor-fino {
-    width: 34px;
-    height: 196px;
+    width: 36px;
+    height: 204px;
   }
 
   .book-slot.grosor-medio {
     width: 52px;
-    height: 214px;
+    height: 222px;
   }
 
   .book-slot.grosor-grueso {
     width: 74px;
-    height: 232px;
+    height: 240px;
   }
 
   .spine-btn {
@@ -383,29 +431,31 @@ function getPalette(raw?: string) {
     box-shadow: 3px 4px 10px rgba(0, 0, 0, 0.28);
   }
 
-  .spine-tag,
-  .spine-title,
-  .spine-author {
-    color: #f8f7f2 !important;
-    font-size: 9px;
-    line-height: 1.1;
-  }
-
-  .book-slot[style*="--spine-main: #f4f3ef"] .spine-tag,
-  .book-slot[style*="--spine-main: #f4f3ef"] .spine-title,
-  .book-slot[style*="--spine-main: #f4f3ef"] .spine-author,
-  .book-case-scene[style*="--spine-main: #f4f3ef"] .case-spine-text {
-    color: #181818 !important;
+  .spine-is-light .spine-btn {
+    border-color: rgba(24, 24, 24, 0.24);
   }
 
   .spine-title {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
-    max-height: 125px;
+    color: var(--spine-ink) !important;
+    max-height: 178px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 11px;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+  }
+
+  .book-slot.grosor-fino .spine-title {
+    font-size: 9.5px;
+    max-height: 168px;
+  }
+
+  .book-slot.grosor-grueso .spine-title {
+    font-size: 12.5px;
+    max-height: 196px;
   }
 
   /* Escenario central tipo estuche / libro */
@@ -422,6 +472,7 @@ function getPalette(raw?: string) {
     --page-top: 9px;
     --stack-h: 8px;
     --open-shift: calc(var(--panel-w) * 0.5);
+    --spine-ink: #f8f7f2;
   }
 
   .book-case-scene.grosor-fino {
@@ -502,13 +553,13 @@ function getPalette(raw?: string) {
   .case-spine-text {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
-    color: #f8f7f2 !important;
-    font-size: 8.5px;
+    color: var(--spine-ink) !important;
+    font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     white-space: nowrap;
-    max-height: 250px;
+    max-height: 270px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
