@@ -43,4 +43,19 @@ const tickets = defineCollection({
   }),
 });
 
-export const collections = { blog, fotos, tickets };
+const biblioteca = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/biblioteca" }),
+  schema: z.object({
+    title: z.string(),
+    author: z.string(),
+    cover: z.string().optional(),
+    grosor: z.enum(["fino", "medio", "grueso"]).default("medio"),
+    formato: z.string().optional(),
+    rating: z.number().min(0.5).max(5).optional(),
+    review: z.string(),
+    date: z.coerce.date(),
+    draft: z.boolean().optional(),
+  }),
+});
+
+export const collections = { blog, fotos, tickets, biblioteca };
