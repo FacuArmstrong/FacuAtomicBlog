@@ -186,43 +186,43 @@ function formatRating(rating: number) {
               >
                 <div class="ticket-flip-card relative w-full">
                   {/* FRENTE: TALÓN DE CINE */}
-                  <article class="ticket-face ticket-front ticket-paper w-full !text-[#181818] shadow-lg">
-                    <div class="px-5 pt-6 pb-3 !text-[#181818]">
-                      <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight !text-[#181818]">
-                        <span class="!text-[#181818]">TALON ESPECTADOR</span>
-                        <span class="!text-[#181818]/75">{ticketCode}</span>
+                  <article class="ticket-face ticket-front ticket-paper w-full shadow-lg">
+                    <div class="px-5 pt-6 pb-3">
+                      <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight">
+                        <span>TALON ESPECTADOR</span>
+                        <span class="opacity-75">{ticketCode}</span>
                       </div>
-                      <p class="text-[13px] leading-tight mb-1.5 !text-[#181818]">
+                      <p class="text-[13px] leading-tight mb-1.5">
                         {item.data.cine}
                       </p>
 
-                      <div class="ticket-banner my-1.5 flex items-center justify-center bg-[#181818] px-2 py-1.5 text-center">
-                        <span class="text-2xl font-black tracking-widest uppercase !text-[#f4f3ef]">
+                      <div class="ticket-banner my-1.5 flex items-center justify-center px-2 py-1.5 text-center">
+                        <span class="ticket-banner-label text-2xl font-black tracking-widest uppercase">
                           {item.data.sala || "SALA 01"}
                         </span>
                       </div>
 
-                      <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight !text-[#181818]">
+                      <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight">
                         {item.data.title}
                       </h2>
 
-                      <p class="mt-1 text-[17px] tracking-tight !text-[#181818]">
+                      <p class="mt-1 text-[17px] tracking-tight">
                         {fechaStr}{item.data.hora ? ` ${item.data.hora}` : ""}
                       </p>
 
-                      <div class="mt-1.5 inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
+                      <div class="ticket-seat-badge mt-1.5 inline-block px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider">
                         {item.data.asiento || "FILA:A BUT:01"}
                       </div>
 
-                      <p class="mt-1.5 text-[17px] font-bold tracking-tight !text-[#181818]">
+                      <p class="mt-1.5 text-[17px] font-bold tracking-tight">
                         {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
                       </p>
                     </div>
 
                     <div class="border-t border-dashed border-[#181818]/70 my-1" />
 
-                    <div class="px-5 pt-2.5 pb-6 !text-[#181818]">
-                      <p class="text-[13.5px] leading-snug !text-[#181818]">
+                    <div class="px-5 pt-2.5 pb-6">
+                      <p class="text-[13.5px] leading-snug">
                         "{item.data.review}"
                       </p>
                     </div>
@@ -493,9 +493,7 @@ function formatRating(rating: number) {
   }
 
   .ticket-paper {
-    background:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(235, 233, 226, 0.9) 50%, rgba(248, 247, 243, 0.95) 100%),
-      #f4f3ef;
+    background-color: #f4f3ef;
     color: #181818;
     position: relative;
     clip-path: polygon(
@@ -519,43 +517,16 @@ function formatRating(rating: number) {
     color: #181818;
   }
 
-  .ticket-banner span,
-  .ticket-paper .bg-\[\#181818\] {
+  .ticket-seat-badge {
+    background-color: #181818;
     color: #f4f3ef;
   }
 
   .ticket-banner {
-    background-image: repeating-linear-gradient(
-      90deg,
-      #181818 0px,
-      #181818 3px,
-      #2b2b2b 3px,
-      #2b2b2b 4px
-    );
-  }
-</style>
-    );
+    background-color: #181818;
   }
 
-  .ticket-paper,
-  .ticket-paper p,
-  .ticket-paper span,
-  .ticket-paper h2 {
-    color: #181818;
-  }
-
-  .ticket-banner span,
-  .ticket-paper .bg-\[\#181818\] {
+  .ticket-banner-label {
     color: #f4f3ef;
-  }
-
-  .ticket-banner {
-    background-image: repeating-linear-gradient(
-      90deg,
-      #181818 0px,
-      #181818 3px,
-      #2b2b2b 3px,
-      #2b2b2b 4px
-    );
   }
 </style>
