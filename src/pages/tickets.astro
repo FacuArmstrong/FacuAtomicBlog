@@ -39,29 +39,27 @@ function formatRating(rating: number) {
 
             if (item.data.type === "casa") {
               return (
-                <article class="case-shell mx-auto w-full max-w-[310px] rounded-xl p-[6px] !text-white transition-transform duration-200 hover:-translate-y-1">
-                  {/* Reflejo plástico diagonal por encima de todo el estuche */}
+                <article class="case-shell mx-auto w-full max-w-[300px] rounded-xl p-[6px] !text-white transition-transform duration-200 hover:-translate-y-1">
                   <div class="case-gloss" aria-hidden="true" />
 
                   <div class="relative z-10 overflow-hidden rounded-[8px] bg-[#0e1118] !text-white">
-                    {/* Banda superior estilo estuche físico + logo Blu-ray Disc */}
-                    <div class="case-top-band px-3 pt-2 pb-2.5 !text-white">
+                    <div class="case-top-band px-3 pt-2 pb-2 !text-white">
                       <div class="flex flex-col items-center justify-center pb-1.5 !text-white">
                         <svg
-                          viewBox="0 0 160 34"
-                          class="h-7 w-auto !text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]"
+                          viewBox="0 0 180 42"
+                          class="h-8 w-auto !text-white"
                           role="img"
                           aria-label="Blu-ray Disc"
                         >
                           <path
-                            d="M52 10c14-5 38-6 58 1 9 3 14 7 14 11 0 3-3 5-7 7"
+                            d="M66 13.5c13-6.2 35-6.8 53 0.5 7.5 3.1 11.5 7.2 10.5 10.8"
                             fill="none"
                             stroke="currentColor"
-                            stroke-width="2.4"
+                            stroke-width="2.6"
                             stroke-linecap="round"
                           />
                           <path
-                            d="M44 13c17-6 46-7 70 1 11 4 17 9 17 14"
+                            d="M72 15.5c11-4.6 28-5.1 42 0.4 5.5 2.2 8.2 5 7.5 7.6"
                             fill="none"
                             stroke="currentColor"
                             stroke-width="1.6"
@@ -69,15 +67,25 @@ function formatRating(rating: number) {
                             opacity="0.85"
                           />
                           <text
-                            x="80"
+                            x="141"
                             y="20"
+                            fill="currentColor"
+                            font-family="Arial, sans-serif"
+                            font-size="4.5"
+                            font-weight="700"
+                          >
+                            TM
+                          </text>
+                          <text
+                            x="90"
+                            y="31"
                             text-anchor="middle"
                             fill="currentColor"
                             font-family="Arial Black, Impact, sans-serif"
-                            font-size="13"
+                            font-size="14.5"
                             font-weight="900"
                             font-style="italic"
-                            letter-spacing="0.4"
+                            letter-spacing="-0.2"
                           >
                             Blu-ray Disc
                           </text>
@@ -98,8 +106,7 @@ function formatRating(rating: number) {
                       </div>
                     </div>
 
-                    {/* Póster protagonista con proporción vertical de estuche */}
-                    <div class="relative aspect-[3/3.6] w-full overflow-hidden bg-[#141822]">
+                    <div class="relative aspect-[3/4.2] w-full overflow-hidden bg-[#141822]">
                       {item.data.poster ? (
                         <img
                           src={item.data.poster}
@@ -112,7 +119,6 @@ function formatRating(rating: number) {
                         </div>
                       )}
 
-                      {/* Degradado inferior suave para leer el título y la mini reseña */}
                       <div class="case-poster-fade pointer-events-none absolute inset-x-0 bottom-0 h-36" />
 
                       <div class="relative z-10 flex h-full flex-col justify-end p-3.5 !text-white">
@@ -139,38 +145,31 @@ function formatRating(rating: number) {
                     {item.data.cine}
                   </p>
 
-                  {/* Bloque negro grande con la Sala en blanco igual al ticket */}
                   <div class="ticket-banner my-1.5 flex items-center justify-center bg-[#181818] px-2 py-1.5 text-center">
                     <span class="text-2xl font-black tracking-widest uppercase !text-[#f4f3ef]">
                       {item.data.sala || "SALA 01"}
                     </span>
                   </div>
 
-                  {/* Título de la película */}
                   <h2 class="mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight !text-[#181818]">
                     {item.data.title}
                   </h2>
 
-                  {/* Fecha y hora estilo 25/08/2024 13:50 */}
                   <p class="mt-1 text-[17px] tracking-tight">
                     {fechaStr}{item.data.hora ? ` ${item.data.hora}` : ""}
                   </p>
 
-                  {/* Bloque negro secundario estilo FILA:H BUT:13 */}
                   <div class="mt-1.5 inline-block bg-[#181818] px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
                     {item.data.asiento || "FILA:A BUT:01"}
                   </div>
 
-                  {/* Puntaje con estrellas sin .0 en enteros */}
                   <p class="mt-1.5 text-[17px] font-bold tracking-tight">
                     {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
                   </p>
                 </div>
 
-                {/* Línea punteada de corte */}
                 <div class="border-t border-dashed border-[#181818]/70 my-1" />
 
-                {/* Reseña debajo de la línea punteada */}
                 <div class="px-5 pt-2.5 pb-6">
                   <p class="text-[13.5px] leading-snug">
                     "{item.data.review}"
@@ -197,11 +196,11 @@ function formatRating(rating: number) {
     position: relative;
     background: linear-gradient(
       145deg,
-      rgba(96, 165, 250, 0.72) 0%,
-      rgba(29, 78, 216, 0.58) 45%,
-      rgba(30, 41, 59, 0.85) 100%
+      rgba(96, 165, 250, 0.78) 0%,
+      rgba(29, 78, 216, 0.64) 45%,
+      rgba(30, 41, 59, 0.88) 100%
     );
-    border: 1px solid rgba(191, 219, 254, 0.55);
+    border: 1px solid rgba(191, 219, 254, 0.6);
     box-shadow:
       inset 0 1px 1px rgba(255, 255, 255, 0.55),
       inset 0 -1px 2px rgba(15, 23, 42, 0.7),
@@ -227,8 +226,8 @@ function formatRating(rating: number) {
   .case-top-band {
     background: linear-gradient(
       180deg,
-      rgba(37, 99, 235, 0.75) 0%,
-      rgba(15, 23, 42, 0.92) 100%
+      rgba(37, 99, 235, 0.85) 0%,
+      rgba(15, 23, 42, 0.94) 100%
     );
   }
 
@@ -236,6 +235,7 @@ function formatRating(rating: number) {
   .case-top-band span,
   .case-top-band svg {
     color: #ffffff;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
   }
 
   .case-top-band .case-format-label {
