@@ -55,29 +55,29 @@ function formatRating(rating: number) {
                     <div class="dvd-tray relative flex aspect-[135/190] w-full flex-col justify-between overflow-hidden rounded-xl p-3 !text-white">
                       <div class="case-gloss" aria-hidden="true" />
 
-                      {/* Disco con efecto pop-up al abrir */}
-                      <div class="dvd-popup-slot relative z-10 flex flex-col items-center pt-0.5">
-                        <div class="dvd-disc relative flex h-28 w-28 items-center justify-center rounded-full">
+                      {/* Disco grande con efecto pop-up al abrir */}
+                      <div class="dvd-popup-slot relative z-10 flex flex-1 flex-col items-center justify-center py-1">
+                        <div class="dvd-disc relative flex h-36 w-36 items-center justify-center rounded-full">
                           {item.data.poster && (
                             <img
                               src={item.data.poster}
                               alt=""
-                              class="absolute inset-0 h-full w-full rounded-full object-cover opacity-55"
+                              class="absolute inset-0 h-full w-full rounded-full object-cover opacity-60"
                             />
                           )}
                           <div class="dvd-disc-sheen absolute inset-0 rounded-full" />
                           {/* Anillo transparente y agujero central */}
-                          <div class="relative z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/55 bg-white/30">
-                            <div class="h-3.5 w-3.5 rounded-full border border-white/65 bg-[#0b1220]" />
+                          <div class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/55 bg-white/30">
+                            <div class="h-4 w-4 rounded-full border border-white/65 bg-[#0b1220]" />
                           </div>
-                          <span class="dvd-disc-badge absolute bottom-2 z-10 rounded bg-black/75 px-1.5 py-0.5 text-[6.5px] font-bold tracking-widest uppercase !text-white">
+                          <span class="dvd-disc-badge absolute bottom-3 z-10 rounded bg-black/75 px-1.5 py-0.5 text-[7px] font-bold tracking-widest uppercase !text-white">
                             DVD VIDEO
                           </span>
                         </div>
                       </div>
 
                       {/* Librito / Insert con la reseña */}
-                      <div class="case-booklet relative z-10 rounded-md border border-white/15 bg-[#101624]/95 p-2.5 !text-white">
+                      <div class="case-booklet relative z-10 shrink-0 rounded-md border border-white/15 bg-[#101624]/95 p-2.5 !text-white">
                         <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-1 text-[8.5px] uppercase tracking-wider">
                           <span class="!text-[#9be7ff]">{item.data.formato || "DVD EDITION"}</span>
                           <span class="!text-white">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
@@ -88,7 +88,7 @@ function formatRating(rating: number) {
                         <p class="mt-0.5 text-[8.5px] uppercase tracking-wider !text-white/75">
                           {item.data.cine || "CASA"} · {fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}
                         </p>
-                        <p class="mt-1.5 max-h-20 overflow-y-auto pr-1 text-[11px] leading-snug !text-white/95">
+                        <p class="mt-1.5 max-h-16 overflow-y-auto pr-1 text-[11px] leading-snug !text-white/95">
                           "{item.data.review}"
                         </p>
                         <p class="mt-1.5 text-right text-[8px] uppercase tracking-widest !text-[#9be7ff]">
@@ -291,7 +291,7 @@ function formatRating(rating: number) {
 
   /* Efecto pop-up del disco al abrir el estuche */
   .dvd-popup-slot {
-    transform: translateY(10px) translateZ(0) scale(0.92);
+    transform: translateY(10px) translateZ(0) scale(0.94);
     opacity: 0.4;
     transition:
       transform 0.5s cubic-bezier(0.18, 0.95, 0.3, 1.15) 0.12s,
@@ -299,7 +299,7 @@ function formatRating(rating: number) {
   }
 
   .dvd-box-wrapper.is-open .dvd-popup-slot {
-    transform: translateY(-6px) translateZ(24px) scale(1.05);
+    transform: translateY(-6px) translateZ(26px) scale(1.08);
     opacity: 1;
   }
 
