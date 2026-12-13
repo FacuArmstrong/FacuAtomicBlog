@@ -70,24 +70,42 @@ content:
     path: src/content/tickets
     type: collection
     fields:
+      - name: type
+        label: Tipo de visualización
+        type: select
+        default: cine
+        options:
+          values:
+            - value: cine
+              label: Cine (Ticket térmico)
+            - value: casa
+              label: Casa (Caja de DVD)
       - name: title
         label: Película
         type: string
         required: true
       - name: cine
-        label: Cine / Lugar
+        label: Cine / Lugar (o Streaming/Tele en casa)
         type: string
         default: Caballito
         required: true
+      - name: poster
+        label: Póster de la película (para caja de DVD)
+        type: image
+        required: false
+      - name: formato
+        label: Plataforma / Formato (ej. STREAMING · MUBI, COMPU, DVD)
+        type: string
+        required: false
       - name: rating
         label: Puntaje (0.5 a 5)
         type: number
         required: true
       - name: sala
-        label: Sala / Formato (opcional)
+        label: Sala (solo cine, opcional)
         type: string
       - name: asiento
-        label: Fila y Butaca (ej. FILA:H BUT:13)
+        label: Fila y Butaca (solo cine, ej. FILA:H BUT:13)
         type: string
       - name: review
         label: Mini reseña tipo Letterboxd
