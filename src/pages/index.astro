@@ -1,27 +1,151 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
-import { SITE, HOME, SOCIALS } from "@consts";
+import { HOME, SOCIALS } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
 import { getCollection, render } from "astro:content";
 
-const rawBlog = (await getCollection("blog"))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+type FeedKind = "blog" | "twitt" | "biblioteca" | "fotos" | "tickets";
 
-const feed = await Promise.all(
-  rawBlog.map(async (entry) => {
+interface UnifiedFeedItem {
+  id: string;
+  kind: FeedKind;
+  badge: string;
+  title: string;
+  subtitle?: string;
+  date: Date;
+  sortValue: number;
+  href: string;
+  image?: string;
+  rawBlogEntry?: any;
+  isTwitt?: boolean;
+  Content?: any;
+}
+
+function normalizeAssetPath(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  return raw.startsWith("public/") ? `/${raw.slice("public/".length)}` : raw;
+}
+
+function getDateTimeValue(rawDate: any, horaStr?: string): number {
+  const baseDate = new Date(rawDate);
+  if (Number.isNaN(baseDate.valueOf())) return NaN;
+
+  if (typeof horaStr === "string") {
+    const match = horaStr.trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (match) {
+      const combined = new Date(baseDate);
+      combined.setHours(Number(match[1]), Number(match[2]), 0, 0);
+      return combined.valueOf();
+    }
+  }
+
+  return baseDate.valueOf();
+}
+
+const blogEntries = (await getCollection("blog")).filter((post) => !post.data.draft);
+
+const enrichedBlog: UnifiedFeedItem[] = await Promise.all(
+  blogEntries.map(async (entry) => {
     const isTwitt = entry.data.type === "twitt";
     const rendered = isTwitt ? await render(entry) : null;
+    const plainTitle =
+      entry.data.title ||
+      (typeof entry.body === "string" && entry.body.trim()
+        ? entry.body.trim().slice(0, 72)
+        : "nota");
+    const dt = new Date(entry.data.date);
+
     return {
-      entry,
+      id: `blog-${entry.id}`,
+      kind: isTwitt ? "twitt" : "blog",
+      badge: isTwitt ? "TWITT" : "BLOG",
+      title: plainTitle,
+      subtitle: isTwitt ? "@facuarmstrong" : entry.data.description,
+      date: dt,
+      sortValue: dt.valueOf(),
+      href: isTwitt ? "/blog" : `/blog/${entry.id}`,
+      image: normalizeAssetPath(entry.data.image),
+      rawBlogEntry: entry,
       isTwitt,
       Content: rendered ? rendered.Content : null,
     };
   })
 );
+
+let libraryItems: UnifiedFeedItem[] = [];
+try {
+  const books = (await getCollection("biblioteca")).filter((b) => !b.data.draft);
+  libraryItems = books.map((book) => {
+    const dt = new Date(book.data.date);
+    return {
+      id: `bib-${book.id}`,
+      kind: "biblioteca",
+      badge: "BIBLIOTECA",
+      title: book.data.title,
+      subtitle: book.data.author,
+      date: dt,
+      sortValue: dt.valueOf(),
+      href: "/biblioteca",
+      image: normalizeAssetPath(book.data.cover),
+    };
+  });
+} catch {}
+
+let photoItems: UnifiedFeedItem[] = [];
+try {
+  const photos = (await getCollection("fotos")).filter((f) => !f.data.draft);
+  photoItems = photos.map((photo, idx) => {
+    const dt = new Date(photo.data.date);
+    return {
+      id: `foto-${photo.id ?? idx}`,
+      kind: "fotos",
+      badge: "FOTOS",
+      title: photo.data.title || "nueva foto",
+      subtitle: "ver en fotos",
+      date: dt,
+      sortValue: dt.valueOf(),
+      href: "/fotos",
+      image: normalizeAssetPath(photo.data.image),
+    };
+  });
+} catch {}
+
+let ticketItems: UnifiedFeedItem[] = [];
+try {
+  const tickets = (await getCollection("tickets")).filter((t: any) => !t.data.draft);
+  ticketItems = tickets.map((t: any, idx: number) => {
+    const dt = new Date(t.data.date);
+    const sortVal = getDateTimeValue(t.data.date, t.data.hora);
+    const placeOrFormat =
+      t.data.type === "casa"
+        ? (t.data.formato || t.data.cine || "EN CASA")
+        : (t.data.cine || t.data.sala || "EN SALA");
+
+    return {
+      id: `ticket-${t.id ?? idx}`,
+      kind: "tickets",
+      badge: t.data.type === "casa" ? "DVD / CASA" : "TICKET",
+      title: t.data.title,
+      subtitle: t.data.hora ? `${placeOrFormat} · ${t.data.hora}` : placeOrFormat,
+      date: dt,
+      sortValue: sortVal,
+      href: "/tickets",
+      image: normalizeAssetPath(t.data.poster),
+    };
+  });
+} catch {}
+
+const latestFive = [
+  ...enrichedBlog,
+  ...libraryItems,
+  ...photoItems,
+  ...ticketItems,
+]
+  .filter((item) => !Number.isNaN(item.sortValue))
+  .sort((a, b) => b.sortValue - a.sortValue)
+  .slice(0, 5);
 ---
 
 <Layout title={HOME.TITLE} description={HOME.DESCRIPTION}>
@@ -46,36 +170,74 @@ const feed = await Promise.all(
             </h2>
             <Link href="/blog"> ver todos </Link>
           </div>
+
           <ul class="not-prose flex flex-col gap-4">
             {
-              feed.map(({ entry, isTwitt, Content }) => (
+              latestFive.map((item) => (
                 <li>
-                  {isTwitt && Content ? (
+                  {item.kind === "blog" && item.rawBlogEntry ? (
+                    <ArrowCard entry={item.rawBlogEntry} />
+                  ) : item.kind === "twitt" && item.Content ? (
                     <div class="twitt-card rounded-xl border border-black/15 bg-white/55 p-4 backdrop-blur-md transition-all dark:border-[#8ACE00]/40 dark:bg-[#0c182c]/80">
-                      <div class="mb-2 flex items-center justify-between text-xs opacity-75">
-                        <span class="font-mono font-semibold">@facuarmstrong</span>
-                        <time datetime={entry.data.date.toISOString()}>
-                          {entry.data.date.toLocaleDateString("es-AR", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </time>
+                      <div class="mb-2 flex items-center justify-between gap-2 text-xs opacity-75">
+                        <a href={item.href} class="font-mono font-semibold hover:underline">
+                          @facuarmstrong · {item.badge}
+                        </a>
+                        <a href={item.href} class="hover:underline">
+                          <time datetime={item.date.toISOString()}>
+                            {item.date.toLocaleDateString("es-AR", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </time>
+                        </a>
                       </div>
                       <div class="prose prose-sm max-w-none text-black dark:prose-invert dark:text-[#eef5f0]">
-                        <Content />
+                        <item.Content />
                       </div>
-                      {entry.data.image && (
-                        <img
-                          src={entry.data.image}
-                          alt=""
-                          class="mt-3 max-h-80 w-full rounded-lg border border-black/10 object-cover dark:border-[#8ACE00]/30"
-                          loading="lazy"
-                        />
+                      {item.image && (
+                        <a href={item.href} class="block">
+                          <img
+                            src={item.image}
+                            alt=""
+                            class="mt-3 max-h-80 w-full rounded-lg border border-black/10 object-cover dark:border-[#8ACE00]/30"
+                            loading="lazy"
+                          />
+                        </a>
                       )}
                     </div>
                   ) : (
-                    <ArrowCard entry={entry} />
+                    <a
+                      href={item.href}
+                      class="group flex items-center justify-between gap-4 rounded-xl border border-black/15 bg-white/55 p-4 backdrop-blur-md transition-all hover:border-black/35 hover:bg-white/80 dark:border-[#8ACE00]/40 dark:bg-[#0c182c]/80 dark:hover:border-[#8ACE00]"
+                    >
+                      <div class="min-w-0 space-y-1">
+                        <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider opacity-75">
+                          <span class="rounded bg-black/10 px-1.5 py-0.5 font-semibold dark:bg-[#8ACE00]/20 dark:text-[#8ACE00]">
+                            {item.badge}
+                          </span>
+                          <time datetime={item.date.toISOString()}>
+                            {item.date.toLocaleDateString("es-AR", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </time>
+                        </div>
+                        <p class="truncate font-semibold text-black dark:text-white">
+                          {item.title}
+                        </p>
+                        {item.subtitle && (
+                          <p class="truncate text-xs opacity-75">
+                            {item.subtitle}
+                          </p>
+                        )}
+                      </div>
+                      <span class="shrink-0 font-mono text-sm transition-transform group-hover:translate-x-1">
+                        →
+                      </span>
+                    </a>
                   )}
                 </li>
               ))
