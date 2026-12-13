@@ -247,8 +247,8 @@ function getPalette(raw?: string) {
     if (!book || !stage || !stageBook) return;
 
     const pal = resolvePalette(book.lomoColor);
-    stageBook.classList.remove("grosor-fino", "grosor-medio", "grosor-grueso", "is-open");
-    stageBook.classList.add(`grosor-${book.grosor}`);
+    stageBook.classList.remove("grosor-fino", "grosor-medio", "grosor-grueso", "is-open", "is-entering");
+    stageBook.classList.add(`grosor-${book.grosor}`, "is-entering");
     stageBook.setAttribute("data-open", "false");
 
     stageBook.style.setProperty("--spine-main", pal.main);
@@ -281,17 +281,22 @@ function getPalette(raw?: string) {
     stage.classList.remove("hidden");
     stage.classList.add("flex");
     stage.setAttribute("aria-hidden", "false");
+
+    window.setTimeout(() => {
+      stageBook.classList.remove("is-entering");
+    }, 360);
   }
 
   function toggleBookOpen() {
     if (!stageBook) return;
+    stageBook.classList.remove("is-entering");
     const isOpen = stageBook.classList.toggle("is-open");
     stageBook.setAttribute("data-open", String(isOpen));
   }
 
   function closeStage() {
     if (!stage || !stageBook) return;
-    stageBook.classList.remove("is-open");
+    stageBook.classList.remove("is-open", "is-entering");
     stageBook.setAttribute("data-open", "false");
     stage.classList.add("hidden");
     stage.classList.remove("flex");
@@ -416,6 +421,7 @@ function getPalette(raw?: string) {
     --page-w: 16px;
     --page-top: 9px;
     --stack-h: 8px;
+    --open-shift: calc(var(--panel-w) * 0.5);
   }
 
   .book-case-scene.grosor-fino {
@@ -441,14 +447,17 @@ function getPalette(raw?: string) {
     width: var(--panel-w);
     height: var(--panel-h);
     transform-style: preserve-3d;
-    transform: translateX(0);
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: popBookCenter 0.32s cubic-bezier(0.18, 1.15, 0.35, 1) forwards;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Animación de centrado para que el medio del libro abierto quede justo al centro */
+  .book-case-scene.is-entering .book-case-rig {
+    animation: popBookCenter 0.34s cubic-bezier(0.18, 1.15, 0.35, 1) forwards;
+  }
+
+  /* Animación de centrado al abrirse: desplaza el libro para que el pliegue central quede al medio */
   .book-case-scene.is-open .book-case-rig {
-    transform: translateX(calc(var(--panel-w) * 0.5));
+    transform: translate3d(var(--open-shift), 0, 0);
   }
 
   .book-case-scene.is-open .closed-pages-group {
@@ -463,11 +472,11 @@ function getPalette(raw?: string) {
   @keyframes popBookCenter {
     from {
       opacity: 0;
-      transform: scale(0.78) translateY(20px);
+      transform: translate3d(0, 20px, 0) scale(0.78);
     }
     to {
       opacity: 1;
-      transform: scale(1) translateY(0);
+      transform: translate3d(0, 0, 0) scale(1);
     }
   }
 
@@ -651,7 +660,7 @@ function getPalette(raw?: string) {
     inset: 0;
     transform-origin: left center;
     transform-style: preserve-3d;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     cursor: pointer;
     z-index: 10;
   }
