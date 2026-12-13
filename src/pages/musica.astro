@@ -115,27 +115,29 @@ function normalizeAsset(raw?: string): string {
                 DISCO · SPOTIFY
               </span>
 
-              <a
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="cd-disc-circle group relative my-auto flex h-28 w-28 sm:h-40 sm:w-40 items-center justify-center rounded-full"
-                data-cd-spotify-link
-                aria-label="Abrir álbum en Spotify"
-              >
-                <img
-                  src=""
-                  alt=""
-                  class="cd-disc-photo hidden h-full w-full rounded-full object-cover object-center"
-                  data-cd-disc-img
-                />
-                <span class="cd-disc-holo" aria-hidden="true" />
+              <div class="cd-disc-spinner my-auto flex h-28 w-28 sm:h-40 sm:w-40 items-center justify-center">
+                <a
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="cd-disc-circle group relative flex h-full w-full items-center justify-center rounded-full"
+                  data-cd-spotify-link
+                  aria-label="Abrir álbum en Spotify"
+                >
+                  <img
+                    src=""
+                    alt=""
+                    class="cd-disc-photo hidden h-full w-full rounded-full object-cover object-center"
+                    data-cd-disc-img
+                  />
+                  <span class="cd-disc-holo" aria-hidden="true" />
 
-                {/* CENTRO DE CD REAL (AGUJERO + ARO) */}
-                <span class="cd-disc-ring relative z-10 flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-full">
-                  <span class="h-3 w-3 sm:h-4 sm:w-4 rounded-full bg-[#070b14] border border-white/50" />
-                </span>
-              </a>
+                  {/* CENTRO DE CD REAL (AGUJERO + ARO) */}
+                  <span class="cd-disc-ring relative z-10 flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-full">
+                    <span class="h-3 w-3 sm:h-4 sm:w-4 rounded-full bg-[#070b14] border border-white/50" />
+                  </span>
+                </a>
+              </div>
 
               <a
                 href="#"
@@ -526,31 +528,36 @@ function normalizeAsset(raw?: string): string {
     box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
   }
 
+  .cd-disc-spinner {
+    animation: spinCdDisc 9s linear infinite;
+    animation-play-state: paused;
+    transform-origin: center center;
+  }
+
+  .cd-case-scene.is-open .cd-disc-spinner {
+    animation-play-state: running;
+  }
+
+  .cd-disc-spinner:hover {
+    transform: scale(1.05);
+  }
+
   /* Recorte circular estricto del CD */
   .cd-disc-circle {
-    border-radius: 9999px !important;
+    border-radius: 50% !important;
     clip-path: circle(50% at 50% 50%) !important;
     -webkit-clip-path: circle(50% at 50% 50%) !important;
     overflow: hidden !important;
     background: #090d16;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
-    transition: transform 0.25s ease;
-    animation: spinCdDisc 9s linear infinite;
-    animation-play-state: paused;
-  }
-
-  .cd-case-scene.is-open .cd-disc-circle {
-    animation-play-state: running;
-  }
-
-  .cd-disc-circle:hover {
-    transform: scale(1.05);
   }
 
   .cd-disc-photo {
-    border-radius: 9999px !important;
+    border-radius: 50% !important;
     clip-path: circle(50% at 50% 50%) !important;
     -webkit-clip-path: circle(50% at 50% 50%) !important;
+    transform: scale(1.14);
+    transform-origin: center center;
   }
 
   @keyframes spinCdDisc {
@@ -566,7 +573,7 @@ function normalizeAsset(raw?: string): string {
     pointer-events: none;
     position: absolute;
     inset: 0;
-    border-radius: 9999px;
+    border-radius: 50%;
     background: conic-gradient(
       from 30deg,
       rgba(255, 255, 255, 0.34),
