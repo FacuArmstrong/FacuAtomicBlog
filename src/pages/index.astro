@@ -6,7 +6,7 @@ import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
 import { getCollection, render } from "astro:content";
 
-type FeedKind = "blog" | "twitt" | "biblioteca" | "fotos" | "tickets";
+type FeedKind = "blog" | "twitt" | "biblioteca" | "fotos" | "tickets" | "musica";
 
 interface UnifiedFeedItem {
   id: string;
@@ -157,6 +157,30 @@ try {
   }
 } catch (err) {
   console.warn("[feed] tickets:", err);
+}
+
+// 5. MÚSICA (CDS)
+try {
+  const cds = (await getCollection("musica")).filter((c) => !c.data.draft);
+  for (let i = 0; i < cds.length; i++) {
+    const cd = cds[i];
+    const dt = parseDateSafe(cd.data.date);
+    if (!dt) continue;
+
+    allItems.push({
+      id: `musica-${cd.id ?? i}`,
+      kind: "musica",
+      badge: "MÚSICA",
+      title: cd.data.title,
+      subtitle: cd.data.artist,
+      date: dt,
+      sortValue: dt.valueOf(),
+      href: "/musica",
+      image: normalizeAssetPath(cd.data.cover || cd.data.spineImage),
+    });
+  }
+} catch (err) {
+  console.warn("[feed] musica:", err);
 }
 
 const latestFive = allItems
