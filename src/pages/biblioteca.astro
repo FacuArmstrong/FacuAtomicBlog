@@ -102,7 +102,7 @@ function getPalette(raw?: string) {
               <span class="case-spine-text" data-book-spine-title></span>
             </div>
 
-            {/* BLOQUE DE HOJAS CERRADO (canto superior y lateral derecho) */}
+            {/* BLOQUE DE HOJAS CERRADO */}
             <div class="closed-pages-group" aria-hidden="true">
               <div class="closed-pages-top" />
               <div class="closed-pages-side" />
@@ -132,7 +132,6 @@ function getPalette(raw?: string) {
 
             {/* TAPA QUE ABRE COMO EL DVD (PORTADA ADELANTE · HOJA CON TÍTULO Y AUTOR ADENTRO) */}
             <div class="dvd-hinged-lid" data-cover-toggle>
-              {/* FRENTE: PORTADA LIMPIA */}
               <div class="lid-cover-front">
                 <img
                   src=""
@@ -146,7 +145,6 @@ function getPalette(raw?: string) {
                 ></div>
               </div>
 
-              {/* INTERIOR DE LA TAPA: HOJA CON NOMBRE DEL LIBRO Y AUTOR */}
               <div class="lid-inner-sheet">
                 <div class="lid-pages-top" aria-hidden="true" />
                 <div class="lid-pages-bottom" aria-hidden="true" />
@@ -443,13 +441,14 @@ function getPalette(raw?: string) {
     width: var(--panel-w);
     height: var(--panel-h);
     transform-style: preserve-3d;
-    transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+    transform: translateX(0);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     animation: popBookCenter 0.32s cubic-bezier(0.18, 1.15, 0.35, 1) forwards;
   }
 
-  /* Desplazado un poco más a la derecha para centrar el medio del libro abierto */
+  /* Animación de centrado para que el medio del libro abierto quede justo al centro */
   .book-case-scene.is-open .book-case-rig {
-    transform: translateX(calc(var(--panel-w) * 0.65));
+    transform: translateX(calc(var(--panel-w) * 0.5));
   }
 
   .book-case-scene.is-open .closed-pages-group {
@@ -652,13 +651,13 @@ function getPalette(raw?: string) {
     inset: 0;
     transform-origin: left center;
     transform-style: preserve-3d;
-    transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     cursor: pointer;
     z-index: 10;
   }
 
   .book-case-scene.is-open .dvd-hinged-lid {
-    transform: rotateY(-172deg);
+    transform: rotateY(-180deg);
   }
 
   .lid-cover-front,
