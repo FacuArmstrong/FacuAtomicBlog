@@ -1,9 +1,9 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
-import { glob } from 'astro/loaders';
+import { glob } from "astro/loaders";
 
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: "./src/content/blog" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
   schema: z.object({
     type: z.enum(["post", "twitt"]).default("post"),
     title: z.string().optional(),
@@ -16,7 +16,7 @@ const blog = defineCollection({
 });
 
 const fotos = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: "./src/content/fotos" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/fotos" }),
   schema: z.object({
     title: z.string(),
     image: z.string(),
@@ -26,10 +26,13 @@ const fotos = defineCollection({
 });
 
 const tickets = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: "./src/content/tickets" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/tickets" }),
   schema: z.object({
+    type: z.enum(["cine", "casa"]).default("cine"),
     title: z.string(),
     cine: z.string().default("Caballito"),
+    poster: z.string().optional(),
+    formato: z.string().optional(),
     rating: z.number().min(0.5).max(5),
     sala: z.string().optional(),
     asiento: z.string().optional(),
