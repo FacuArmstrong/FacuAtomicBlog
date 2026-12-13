@@ -3,9 +3,41 @@ import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 
-const tickets = (await getCollection("tickets"))
-  .filter((t) => !t.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+function getDateTimeValue(item: any): number {
+  const baseDate = new Date(item.data.date);
+  if (Number.isNaN(baseDate.valueOf())) return 0;
+
+  const horaStr = typeof item.data.hora === "string" ? item.data.hora.trim() : "";
+  const match = horaStr.match(/^(\d{1,2}):(\d{2})$/);
+  if (match) {
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const combined = new Date(baseDate);
+    combined.setHours(hours, minutes, 0, 0);
+    return combined.valueOf();
+  }
+
+  return baseDate.valueOf();
+}
+
+const rawTickets = (await getCollection("tickets")).filter((t) => !t.data.draft);
+
+// Solo tickets de sala (los DVD de casa no entran en TKT-XXX)
+const cinemaOnlyChronological = rawTickets
+  .filter((t) => t.data.type !== "casa")
+  .sort((a, b) => getDateTimeValue(a) - getDateTimeValue(b));
+
+const ticketCodeById = new Map<string, string>();
+let tktCounter = 1;
+for (const entry of cinemaOnlyChronological) {
+  ticketCodeById.set(entry.id, `TKT-${String(tktCounter).padStart(3, "0")}`);
+  tktCounter += 1;
+}
+
+// Orden de visualización: más reciente primero (van adelante)
+const tickets = [...rawTickets].sort(
+  (a, b) => getDateTimeValue(b) - getDateTimeValue(a)
+);
 
 function renderStars(rating: number) {
   const full = Math.floor(rating);
@@ -30,13 +62,13 @@ function formatRating(rating: number) {
         <p class="text-sm opacity-70">todavía no cargaste ningún ticket ni caja.</p>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-          {tickets.map((item, index) => {
+          {tickets.map((item) => {
             const fechaStr = item.data.date.toLocaleDateString("es-AR", {
               day: "2-digit",
               month: "2-digit",
               year: "numeric",
             });
-            const ticketCode = `TKT-${String(index + 1).padStart(3, "0")}`;
+            const ticketCode = ticketCodeById.get(item.id) || "TKT-001";
 
             if (item.data.type === "casa") {
               return (
@@ -197,8 +229,8 @@ function formatRating(rating: number) {
                   </article>
 
                   {/* REVERSO: PÓSTER DE LA PELI */}
-                  <article class="ticket-face ticket-back absolute inset-0 flex flex-col overflow-hidden rounded-md border-2 border-[#181818] bg-[#101624] text-white shadow-xl">
-                    <div class="flex items-center justify-between gap-2 border-b border-white/15 bg-[#181818] px-3 py-2 text-[10px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
+                  <article class="ticket-face ticket-back absolute inset-0 flex h-full w-full flex-col overflow-hidden rounded-md border-2 border-[#181818] bg-[#101624] text-white shadow-xl">
+                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-white/15 bg-[#181818] px-3 py-2 text-[10px] font-bold uppercase tracking-wider !text-[#f4f3ef]">
                       <span class="truncate">{item.data.cine} · {item.data.sala || "SALA 01"}</span>
                       <span class="shrink-0">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
                     </div>
@@ -217,7 +249,7 @@ function formatRating(rating: number) {
                       )}
                     </div>
 
-                    <div class="flex items-center justify-between gap-2 bg-[#181818] px-3 py-2 text-[9.5px] uppercase tracking-wider !text-[#f4f3ef]">
+                    <div class="flex shrink-0 items-center justify-between gap-2 bg-[#181818] px-3 py-2 text-[9.5px] uppercase tracking-wider !text-[#f4f3ef]">
                       <span class="truncate font-bold">{item.data.title}</span>
                       <span class="shrink-0 text-[#9be7ff]">[ VOLVER ]</span>
                     </div>
@@ -477,6 +509,31 @@ function formatRating(rating: number) {
       25% 100%, 22% calc(100% - 6px), 19% 100%, 16% calc(100% - 6px),
       13% 100%, 10% calc(100% - 6px), 7% 100%, 4% calc(100% - 6px),
       0% 100%
+    );
+  }
+
+  .ticket-paper,
+  .ticket-paper p,
+  .ticket-paper span,
+  .ticket-paper h2 {
+    color: #181818;
+  }
+
+  .ticket-banner span,
+  .ticket-paper .bg-\[\#181818\] {
+    color: #f4f3ef;
+  }
+
+  .ticket-banner {
+    background-image: repeating-linear-gradient(
+      90deg,
+      #181818 0px,
+      #181818 3px,
+      #2b2b2b 3px,
+      #2b2b2b 4px
+    );
+  }
+</style>
     );
   }
 
