@@ -101,103 +101,103 @@ function getPalette(raw?: string) {
         </section>
       )}
     </div>
+  </Container>
 
-    {/* ESCENARIO CENTRAL TIPO ESTUCHE / LIBRO CON HOJAS */}
-    <div
-      class="book-stage-backdrop fixed inset-0 z-50 hidden h-dvh w-screen items-center justify-center overflow-x-clip px-3 py-4"
-      data-book-stage
-      aria-hidden="true"
-    >
-      <div class="book-stage-overlay fixed inset-0" data-stage-close />
+  {/* ESCENARIO CENTRAL TIPO ESTUCHE / LIBRO CON HOJAS */}
+  <div
+    class="book-stage-backdrop fixed inset-0 z-[9999] hidden h-full w-full items-center justify-center overflow-hidden px-3 py-4"
+    data-book-stage
+    aria-hidden="true"
+  >
+    <div class="book-stage-overlay absolute inset-0 h-full w-full" data-stage-close />
 
-      <div class="relative z-10 flex w-full max-w-full flex-col items-center gap-5">
-        <div
-          class="book-case-scene grosor-medio"
-          data-stage-book
-          data-open="false"
-        >
-          <div class="book-case-rig">
-            {/* LOMO IZQUIERDO (se oculta al abrirse) */}
-            <div class="case-left-spine" aria-hidden="true">
-              <span class="case-spine-text" data-book-spine-title></span>
-            </div>
+    <div class="relative z-10 flex w-full max-w-2xl flex-col items-center justify-center gap-5">
+      <div
+        class="book-case-scene grosor-medio"
+        data-stage-book
+        data-open="false"
+      >
+        <div class="book-case-rig">
+          {/* LOMO IZQUIERDO (se oculta al abrirse) */}
+          <div class="case-left-spine" aria-hidden="true">
+            <span class="case-spine-text" data-book-spine-title></span>
+          </div>
 
-            {/* BLOQUE DE HOJAS CERRADO */}
-            <div class="closed-pages-group" aria-hidden="true">
-              <div class="closed-pages-top" />
-              <div class="closed-pages-side" />
-              <div class="closed-back-edge" />
-            </div>
+          {/* BLOQUE DE HOJAS CERRADO */}
+          <div class="closed-pages-group" aria-hidden="true">
+            <div class="closed-pages-top" />
+            <div class="closed-pages-side" />
+            <div class="closed-back-edge" />
+          </div>
 
-            {/* CUERPO DERECHO (LADO DEL DVD -> HOJA CON LA RESEÑA) */}
-            <div class="dvd-side-tray" data-tray-toggle>
-              <div class="tray-pages-top" aria-hidden="true" />
-              <div class="tray-pages-bottom" aria-hidden="true" />
-              <div class="tray-pages-right" aria-hidden="true" />
+          {/* CUERPO DERECHO (LADO DEL DVD -> HOJA CON LA RESEÑA) */}
+          <div class="dvd-side-tray" data-tray-toggle>
+            <div class="tray-pages-top" aria-hidden="true" />
+            <div class="tray-pages-bottom" aria-hidden="true" />
+            <div class="tray-pages-right" aria-hidden="true" />
 
-              <div class="tray-review-sheet">
-                <div class="flex items-center justify-between gap-1.5 border-b border-black/15 pb-1.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
-                  <span class="book-ink-muted truncate" data-book-format></span>
-                  <span class="book-ink shrink-0" data-book-rating></span>
-                </div>
-
-                <p class="book-review-text mt-2.5 sm:mt-3 text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed" data-book-review></p>
-
-                <div class="mt-auto flex items-center justify-end border-t border-black/15 pt-1.5 sm:pt-2 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider">
-                  <span class="book-ink-muted shrink-0">[ CERRAR ]</span>
-                </div>
-              </div>
-            </div>
-
-            {/* TAPA QUE ABRE COMO EL DVD (PORTADA ADELANTE · HOJA CON TÍTULO Y AUTOR ADENTRO) */}
-            <div class="dvd-hinged-lid" data-cover-toggle>
-              <div class="lid-cover-front">
-                <img
-                  src=""
-                  alt=""
-                  class="h-full w-full object-cover object-center hidden"
-                  data-book-cover-img
-                />
-                <div
-                  class="flex h-full w-full items-center justify-center p-3 sm:p-4 text-center text-[11px] sm:text-xs font-bold uppercase tracking-widest cover-light"
-                  data-book-cover-fallback
-                ></div>
+            <div class="tray-review-sheet">
+              <div class="flex items-center justify-between gap-1.5 border-b border-black/15 pb-1.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+                <span class="book-ink-muted truncate" data-book-format></span>
+                <span class="book-ink shrink-0" data-book-rating></span>
               </div>
 
-              <div class="lid-inner-sheet">
-                <div class="lid-pages-top" aria-hidden="true" />
-                <div class="lid-pages-bottom" aria-hidden="true" />
+              <p class="book-review-text mt-2.5 sm:mt-3 text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed" data-book-review></p>
 
-                <div class="lid-info-paper">
-                  <span class="lid-badge">LIBRO</span>
-                  <p class="lid-book-title mt-2.5 sm:mt-3" data-book-title-left></p>
-                  <p class="lid-book-author mt-1.5 sm:mt-2" data-book-author-left></p>
-                  <p class="lid-book-meta mt-2 sm:mt-3" data-book-meta-left></p>
-                </div>
+              <div class="mt-auto flex items-center justify-end border-t border-black/15 pt-1.5 sm:pt-2 text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider">
+                <span class="book-ink-muted shrink-0">[ CERRAR ]</span>
+              </div>
+            </div>
+          </div>
+
+          {/* TAPA QUE ABRE COMO EL DVD (PORTADA ADELANTE · HOJA CON TÍTULO Y AUTOR ADENTRO) */}
+          <div class="dvd-hinged-lid" data-cover-toggle>
+            <div class="lid-cover-front">
+              <img
+                src=""
+                alt=""
+                class="h-full w-full object-cover object-center hidden"
+                data-book-cover-img
+              />
+              <div
+                class="flex h-full w-full items-center justify-center p-3 sm:p-4 text-center text-[11px] sm:text-xs font-bold uppercase tracking-widest cover-light"
+                data-book-cover-fallback
+              ></div>
+            </div>
+
+            <div class="lid-inner-sheet">
+              <div class="lid-pages-top" aria-hidden="true" />
+              <div class="lid-pages-bottom" aria-hidden="true" />
+
+              <div class="lid-info-paper">
+                <span class="lid-badge">LIBRO</span>
+                <p class="lid-book-title mt-2.5 sm:mt-3" data-book-title-left></p>
+                <p class="lid-book-author mt-1.5 sm:mt-2" data-book-author-left></p>
+                <p class="lid-book-meta mt-2 sm:mt-3" data-book-meta-left></p>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-wider">
-          <button
-            type="button"
-            class="stage-action-btn rounded-md px-3 py-1.5 font-bold"
-            data-toggle-open-btn
-          >
-            ABRIR / CERRAR
-          </button>
-          <button
-            type="button"
-            class="stage-action-btn rounded-md px-3 py-1.5 font-bold"
-            data-stage-close
-          >
-            VOLVER AL ESTANTE
-          </button>
-        </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-wider">
+        <button
+          type="button"
+          class="stage-action-btn rounded-md px-3 py-1.5 font-bold"
+          data-toggle-open-btn
+        >
+          ABRIR / CERRAR
+        </button>
+        <button
+          type="button"
+          class="stage-action-btn rounded-md px-3 py-1.5 font-bold"
+          data-stage-close
+        >
+          VOLVER AL ESTANTE
+        </button>
       </div>
     </div>
-  </Container>
+  </div>
 </Layout>
 
 <script define:vars={{ books }}>
@@ -267,6 +267,10 @@ function getPalette(raw?: string) {
   }
 
   const stage = document.querySelector("[data-book-stage]");
+  if (stage && stage.parentElement !== document.body) {
+    document.body.appendChild(stage);
+  }
+
   const stageBook = document.querySelector("[data-stage-book]");
   const coverToggle = document.querySelector("[data-cover-toggle]");
   const trayToggle = document.querySelector("[data-tray-toggle]");
@@ -453,12 +457,16 @@ function getPalette(raw?: string) {
 
   /* Escenario central tipo estuche / libro */
   .book-stage-overlay {
-    background-color: rgba(5, 8, 15, 0.84) !important;
+    background-color: rgba(5, 8, 15, 0.85) !important;
     backdrop-filter: blur(6px);
   }
 
   .book-case-scene {
     perspective: 1600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
     --panel-w: clamp(144px, 43vw, 224px);
     --panel-h: clamp(255px, 68vw, 320px);
     --page-w: clamp(8px, 3vw, 16px);
@@ -488,6 +496,7 @@ function getPalette(raw?: string) {
 
   .book-case-rig {
     position: relative;
+    flex: 0 0 auto;
     width: var(--panel-w);
     height: var(--panel-h);
     transform-style: preserve-3d;
