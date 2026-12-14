@@ -253,6 +253,48 @@
     background: linear-gradient(180deg, #797f8c 0%, #565b65 100%) !important;
   }
 
+  /* Blindaje de tinta oscura en la pantalla blanca del iPod en modo oscuro */
+  :is(.dark, [data-theme="dark"]) .ipod-screen,
+  :is(.dark, [data-theme="dark"]) .ipod-screen p,
+  :is(.dark, [data-theme="dark"]) .ipod-screen span,
+  :is(.dark, [data-theme="dark"]) .ipod-screen a {
+    opacity: 1 !important;
+  }
+
+  :is(.dark, [data-theme="dark"]) .ipod-screen {
+    background-color: #ffffff !important;
+    color: #09090b !important;
+  }
+
+  :is(.dark, [data-theme="dark"]) .ipod-statusbar {
+    background: linear-gradient(180deg, #f7f7f9 0%, #dcdce0 100%) !important;
+  }
+
+  :is(.dark, [data-theme="dark"]) .ipod-status-text {
+    color: #005bb5 !important;
+  }
+
+  :is(.dark, [data-theme="dark"]) .ipod-track-title {
+    color: #000000 !important;
+  }
+
+  :is(.dark, [data-theme="dark"]) .ipod-track-artist {
+    color: #3f3f46 !important;
+  }
+
+  :is(.dark, [data-theme="dark"]) .ipod-track-album {
+    color: #71717a !important;
+  }
+
+  :is(.dark, [data-theme="dark"]) .ipod-prev-row,
+  :is(.dark, [data-theme="dark"]) .ipod-prev-link {
+    color: #52525b !important;
+  }
+
+  :is(.dark, [data-theme="dark"]) .ipod-prev-label {
+    color: #18181b !important;
+  }
+
   :is(.dark, [data-theme="dark"]) .ipod-wheel {
     border: 1px solid rgba(226, 232, 240, 0.26) !important;
     background:
