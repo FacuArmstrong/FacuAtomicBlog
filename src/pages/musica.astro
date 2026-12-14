@@ -26,42 +26,53 @@ function normalizeAsset(raw?: string): string {
       {cds.length === 0 ? (
         <p class="text-sm opacity-70">todavía no cargaste ningún cd en música.</p>
       ) : (
-        <section class="cd-rack-stage rounded-2xl border border-black/15 p-4 sm:p-6">
-          <div class="flex flex-wrap items-end justify-center sm:justify-start gap-2.5 sm:gap-3 pb-3">
-            {cds.map((cd, idx) => {
-              const spineImg = normalizeAsset(cd.data.spineImage);
-              const coverImg = normalizeAsset(cd.data.cover);
+        <section class="cd-cabinet rounded-2xl" data-cd-rack>
+          <div class="cd-cabinet-crown" aria-hidden="true" />
 
-              return (
-                <div class="cd-spine-slot" data-cd-index={idx}>
-                  <button
-                    type="button"
-                    class="cd-spine-btn relative flex h-full w-full items-center justify-center overflow-hidden rounded-t-sm"
-                    data-open-cd={idx}
-                    aria-label={`Ver ${cd.data.title} de ${cd.data.artist}`}
-                  >
-                    {spineImg ? (
-                      <img
-                        src={spineImg}
-                        alt={`Lomo de ${cd.data.title}`}
-                        class="h-full w-full object-cover object-center"
-                        loading="lazy"
-                      />
-                    ) : coverImg ? (
-                      <img
-                        src={coverImg}
-                        alt={`Portada de ${cd.data.title}`}
-                        class="h-full w-full object-cover object-center"
-                        loading="lazy"
-                      />
-                    ) : null}
-                    <span class="cd-spine-gloss" aria-hidden="true" />
-                  </button>
-                </div>
-              );
-            })}
+          <div class="cd-rack-shelves-stack" data-cd-shelves-container>
+            <div class="cd-rack-tier">
+              <div class="cd-rack-row flex flex-wrap items-end justify-start">
+                {cds.map((cd, idx) => {
+                  const spineImg = normalizeAsset(cd.data.spineImage);
+                  const coverImg = normalizeAsset(cd.data.cover);
+
+                  return (
+                    <div class="cd-spine-slot" data-cd-index={idx}>
+                      <button
+                        type="button"
+                        class="cd-spine-btn relative flex h-full w-full items-center justify-center overflow-hidden rounded-t-sm"
+                        data-open-cd={idx}
+                        aria-label={`Ver ${cd.data.title} de ${cd.data.artist}`}
+                      >
+                        {spineImg ? (
+                          <img
+                            src={spineImg}
+                            alt={`Lomo de ${cd.data.title}`}
+                            class="h-full w-full object-cover object-center"
+                            loading="lazy"
+                          />
+                        ) : coverImg ? (
+                          <img
+                            src={coverImg}
+                            alt={`Portada de ${cd.data.title}`}
+                            class="h-full w-full object-cover object-center"
+                            loading="lazy"
+                          />
+                        ) : null}
+                        <span class="cd-spine-gloss" aria-hidden="true" />
+                        <span class="cd-spine-base-shadow" aria-hidden="true" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+              <div class="cd-rack-plank" aria-hidden="true">
+                <span class="cd-rack-plank-lip" />
+              </div>
+            </div>
           </div>
-          <div class="cd-rack-plank h-3.5 w-full rounded-b-md" aria-hidden="true" />
+
+          <div class="cd-cabinet-baseboard" aria-hidden="true" />
         </section>
       )}
     </div>
@@ -205,6 +216,68 @@ function normalizeAsset(raw?: string): string {
     rating: typeof c.data.rating === "number" ? c.data.rating : null,
     review: c.data.review,
   }));
+
+  /* Reparto automático de lomos en pisos con repisa según el ancho disponible */
+  const shelvesContainer = document.querySelector("[data-cd-shelves-container]");
+  const allSpineSlots = shelvesContainer
+    ? Array.from(shelvesContainer.querySelectorAll(".cd-spine-slot"))
+    : [];
+
+  let lastCdLayoutKey = "";
+
+  function layoutCdShelves() {
+    if (!shelvesContainer || allSpineSlots.length === 0) return;
+
+    const containerWidth = shelvesContainer.clientWidth;
+    if (!containerWidth) return;
+
+    const usableWidth = Math.max(150, containerWidth - 28);
+    const slotWidth = window.innerWidth >= 640 ? 28 : 24;
+    const gapPx = 3;
+
+    const maxPerRow = Math.max(1, Math.floor((usableWidth + gapPx) / (slotWidth + gapPx)));
+    const rows = [];
+
+    for (let i = 0; i < allSpineSlots.length; i += maxPerRow) {
+      rows.push(allSpineSlots.slice(i, i + maxPerRow));
+    }
+
+    const layoutKey = rows.map((r) => r.length).join("-");
+    if (layoutKey === lastCdLayoutKey) return;
+    lastCdLayoutKey = layoutKey;
+
+    shelvesContainer.innerHTML = "";
+
+    rows.forEach((rowSlots) => {
+      const tier = document.createElement("div");
+      tier.className = "cd-rack-tier";
+
+      const row = document.createElement("div");
+      row.className = "cd-rack-row flex items-end justify-start";
+
+      rowSlots.forEach((slot) => row.appendChild(slot));
+
+      const plank = document.createElement("div");
+      plank.className = "cd-rack-plank";
+      plank.setAttribute("aria-hidden", "true");
+
+      const lip = document.createElement("span");
+      lip.className = "cd-rack-plank-lip";
+      plank.appendChild(lip);
+
+      tier.appendChild(row);
+      tier.appendChild(plank);
+      shelvesContainer.appendChild(tier);
+    });
+  }
+
+  layoutCdShelves();
+  if (shelvesContainer && "ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => layoutCdShelves());
+    ro.observe(shelvesContainer);
+  } else {
+    window.addEventListener("resize", layoutCdShelves);
+  }
 
   function formatRating(rating) {
     if (typeof rating !== "number" || Number.isNaN(rating)) return "";
@@ -350,25 +423,104 @@ function normalizeAsset(raw?: string): string {
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
 
-  .cd-rack-stage,
+  .cd-cabinet,
   .cd-case-scene {
     font-family: "Share Tech Mono", monospace;
   }
 
-  .cd-rack-stage {
-    background: linear-gradient(180deg, rgba(16, 24, 42, 0.35) 0%, rgba(10, 15, 28, 0.55) 100%);
+  /* MUEBLE DE RACK REALISTA CON LATERALES Y PROFUNDIDAD */
+  .cd-cabinet {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(186, 230, 253, 0.08) 0%, transparent 65%),
+      linear-gradient(180deg, #121826 0%, #090d16 100%);
+    border-left: 11px solid #263248;
+    border-right: 11px solid #1e283b;
+    border-top: 2px solid rgba(186, 230, 253, 0.35);
+    border-bottom: 2px solid #0b0f19;
+    box-shadow:
+      inset 10px 0 18px rgba(0, 0, 0, 0.78),
+      inset -10px 0 18px rgba(0, 0, 0, 0.78),
+      inset 0 12px 24px rgba(0, 0, 0, 0.85),
+      0 18px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  @media (min-width: 640px) {
+    .cd-cabinet {
+      border-left-width: 15px;
+      border-right-width: 15px;
+    }
+  }
+
+  .cd-cabinet-crown {
+    height: 11px;
+    width: 100%;
+    background: linear-gradient(180deg, #334155 0%, #1e293b 65%, #0f172a 100%);
+    border-bottom: 1px solid rgba(186, 230, 253, 0.22);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+  }
+
+  .cd-rack-shelves-stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cd-rack-tier {
+    position: relative;
+    padding-top: 16px;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.14) 26%, rgba(0, 0, 0, 0.06) 82%, rgba(0, 0, 0, 0.45) 100%);
+  }
+
+  .cd-rack-row {
+    gap: 3px;
+    padding-inline: 12px;
+    min-height: 212px;
+  }
+
+  @media (min-width: 640px) {
+    .cd-rack-row {
+      padding-inline: 16px;
+      min-height: 230px;
+    }
   }
 
   .cd-rack-plank {
-    background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    position: relative;
+    height: 14px;
+    width: 100%;
+    background: linear-gradient(180deg, #475569 0%, #273449 52%, #0f172a 100%);
+    border-top: 1px solid rgba(224, 242, 254, 0.28);
+    border-bottom: 1px solid #060911;
+    box-shadow:
+      0 8px 16px rgba(0, 0, 0, 0.72),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.55);
+    z-index: 6;
   }
 
-  /* Lomos finos en el rack, sin texto encima */
+  .cd-rack-plank-lip {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(224, 242, 254, 0.14), rgba(224, 242, 254, 0.35), rgba(224, 242, 254, 0.14));
+  }
+
+  .cd-cabinet-baseboard {
+    height: 14px;
+    width: 100%;
+    background: linear-gradient(180deg, #1e293b 0%, #0b1120 100%);
+    border-top: 1px solid rgba(186, 230, 253, 0.14);
+  }
+
+  /* Lomos finos y pegados en cada piso del rack, sin texto encima */
   .cd-spine-slot {
     width: 24px;
     height: 196px;
-    transition: transform 0.22s ease;
+    flex: 0 0 auto;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(2px 0 3px rgba(0, 0, 0, 0.65));
   }
 
   @media (min-width: 640px) {
@@ -379,7 +531,9 @@ function normalizeAsset(raw?: string): string {
   }
 
   .cd-spine-slot:hover {
-    transform: translateY(-8px);
+    transform: translateY(-9px) scale(1.02);
+    z-index: 8;
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.75));
   }
 
   .cd-spine-btn {
@@ -403,6 +557,16 @@ function normalizeAsset(raw?: string): string {
       rgba(255, 255, 255, 0) 64%,
       rgba(186, 230, 253, 0.28) 100%
     );
+  }
+
+  .cd-spine-base-shadow {
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 7px;
+    z-index: 3;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
   }
 
   /* Escenario cuadrado con efecto plastificado */
