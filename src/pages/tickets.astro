@@ -73,17 +73,17 @@ function formatRating(rating: number) {
             if (item.data.type === "casa") {
               return (
                 <article
-                  class="dvd-box-wrapper mx-auto w-full max-w-[145px] cursor-pointer select-none !text-white"
+                  class="dvd-box-wrapper thumb-dvd mx-auto w-full cursor-pointer select-none !text-white"
                   data-dvd-case
                   role="button"
                   tabindex="0"
                   aria-expanded="false"
                   aria-label={`Abrir estuche de ${item.data.title}`}
                 >
-                  <div class="dvd-box-3d relative w-full">
+                  <div class="dvd-box-3d relative h-full w-full">
                     <div class="dvd-spine" aria-hidden="true" />
 
-                    <div class="dvd-tray relative flex aspect-[135/190] w-full flex-col justify-between overflow-hidden rounded-xl p-3 !text-white">
+                    <div class="dvd-tray relative flex h-full aspect-[135/190] w-full flex-col justify-between overflow-hidden rounded-xl p-3 !text-white">
                       <div class="case-gloss" aria-hidden="true" />
 
                       <div class="dvd-popup-slot relative z-10 flex flex-1 flex-col items-center justify-center py-1">
@@ -125,7 +125,7 @@ function formatRating(rating: number) {
                       </div>
                     </div>
 
-                    <div class="dvd-lid case-shell absolute inset-0 z-20 aspect-[135/190] w-full rounded-xl p-[5px] !text-white">
+                    <div class="dvd-lid case-shell absolute inset-0 z-20 h-full aspect-[135/190] w-full rounded-xl p-[5px] !text-white">
                       <div class="case-gloss" aria-hidden="true" />
 
                       <div class="relative z-10 flex h-full w-full flex-col overflow-hidden rounded-[8px] bg-[#0e1118] !text-white">
@@ -177,16 +177,16 @@ function formatRating(rating: number) {
 
             return (
               <div
-                class="ticket-flip-scene mx-auto w-full max-w-[155px] cursor-pointer select-none"
+                class="ticket-flip-scene thumb-ticket mx-auto w-full cursor-pointer select-none"
                 data-cinema-ticket
                 role="button"
                 tabindex="0"
                 aria-pressed="false"
                 aria-label={`Girar ticket para ver el póster de ${item.data.title}`}
               >
-                <div class="ticket-flip-card relative w-full">
+                <div class="ticket-flip-card relative h-full w-full">
                   {/* FRENTE: TALÓN DE CINE */}
-                  <article class="ticket-face ticket-front ticket-paper w-full shadow-lg">
+                  <article class="ticket-face ticket-front ticket-paper h-full w-full shadow-lg">
                     <div class="px-5 pt-6 pb-3">
                       <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight">
                         <span class="ticket-ink">TALON ESPECTADOR</span>
@@ -269,36 +269,27 @@ function formatRating(rating: number) {
     document.querySelectorAll<HTMLElement>("[data-dvd-case], [data-cinema-ticket]")
   );
 
-  // Creamos un clon/modal centrado fuera de cualquier contenedor con transform/perspective
   const stageBackdrop = document.createElement("div");
   stageBackdrop.className =
     "fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]";
   document.body.appendChild(stageBackdrop);
 
-  let activeSource: HTMLElement | null = null;
   let activeClone: HTMLElement | null = null;
 
   function closeStage() {
     stageBackdrop.classList.add("hidden");
     stageBackdrop.classList.remove("flex");
     stageBackdrop.innerHTML = "";
-    if (activeSource) {
-      activeSource.classList.remove("is-enlarged", "is-open", "is-flipped");
-      activeSource.setAttribute("aria-expanded", "false");
-      activeSource.setAttribute("aria-pressed", "false");
-      activeSource = null;
-    }
     activeClone = null;
   }
 
   function openInStage(source: HTMLElement) {
     closeStage();
-    activeSource = source;
 
     const isDvd = source.hasAttribute("data-dvd-case");
     const clone = source.cloneNode(true) as HTMLElement;
 
-    clone.classList.remove("max-w-[145px]", "max-w-[155px]", "mx-auto");
+    clone.classList.remove("thumb-dvd", "thumb-ticket", "mx-auto");
     clone.classList.add("stage-card");
     clone.style.maxWidth = isDvd ? "290px" : "310px";
     clone.style.width = "100%";
@@ -353,6 +344,28 @@ function formatRating(rating: number) {
   .case-shell,
   .dvd-tray {
     font-family: "Share Tech Mono", monospace;
+  }
+
+  /* Proporciones limpias cuando están chiquitos en la grilla */
+  .thumb-dvd {
+    aspect-ratio: 135 / 190;
+  }
+
+  .thumb-ticket {
+    aspect-ratio: 135 / 245;
+  }
+
+  /* En el modal del medio recuperan su proporción natural */
+  .stage-card.dvd-box-wrapper {
+    aspect-ratio: auto;
+  }
+
+  .stage-card.ticket-flip-scene {
+    aspect-ratio: auto;
+  }
+
+  .stage-card .ticket-front {
+    overflow: hidden;
   }
 
   .dvd-box-wrapper {
