@@ -184,9 +184,9 @@ function formatRating(rating: number) {
                 aria-pressed="false"
                 aria-label={`Girar ticket para ver el póster de ${item.data.title}`}
               >
-                <div class="ticket-flip-card relative h-full w-full">
+                <div class="ticket-flip-card relative w-full">
                   {/* FRENTE: TALÓN DE CINE */}
-                  <article class="ticket-face ticket-front ticket-paper h-full w-full shadow-lg">
+                  <article class="ticket-face ticket-front ticket-paper w-full shadow-lg">
                     <div class="px-5 pt-6 pb-3">
                       <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight">
                         <span class="ticket-ink">TALON ESPECTADOR</span>
@@ -346,26 +346,20 @@ function formatRating(rating: number) {
     font-family: "Share Tech Mono", monospace;
   }
 
-  /* Proporciones limpias cuando están chiquitos en la grilla */
+  /* DVD con su proporción original en la grilla */
   .thumb-dvd {
     aspect-ratio: 135 / 190;
   }
 
+  /* Ticket con su alto natural completo (sin cortar los dientes de abajo) */
   .thumb-ticket {
-    aspect-ratio: 135 / 245;
+    height: auto;
   }
 
-  /* En el modal del medio recuperan su proporción natural */
-  .stage-card.dvd-box-wrapper {
-    aspect-ratio: auto;
-  }
-
+  .stage-card.dvd-box-wrapper,
   .stage-card.ticket-flip-scene {
     aspect-ratio: auto;
-  }
-
-  .stage-card .ticket-front {
-    overflow: hidden;
+    height: auto;
   }
 
   .dvd-box-wrapper {
