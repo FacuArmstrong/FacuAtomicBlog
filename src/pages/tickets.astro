@@ -265,11 +265,11 @@ function formatRating(rating: number) {
 </Layout>
 
 <script>
-  const interactiveItems = Array.from(
-    document.querySelectorAll("[data-dvd-case], [data-cinema-ticket]")
+  const interactiveItems: HTMLElement[] = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-dvd-case], [data-cinema-ticket]")
   );
 
-  function collapseOthers(current) {
+  function collapseOthers(current: HTMLElement | null) {
     interactiveItems.forEach((el) => {
       if (el !== current) {
         el.classList.remove("is-enlarged", "is-open", "is-flipped");
@@ -282,7 +282,7 @@ function formatRating(rating: number) {
   interactiveItems.forEach((item) => {
     const isDvd = item.hasAttribute("data-dvd-case");
 
-    const handleTap = (event) => {
+    const handleTap = (event: Event) => {
       event.stopPropagation();
 
       const alreadyEnlarged = item.classList.contains("is-enlarged");
@@ -310,8 +310,8 @@ function formatRating(rating: number) {
     };
 
     item.addEventListener("click", handleTap);
-    item.addEventListener("keydown", (event) => {
-      if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) {
+    item.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         handleTap(event);
       }
@@ -322,7 +322,7 @@ function formatRating(rating: number) {
     collapseOthers(null);
   });
 
-  document.addEventListener("keydown", (event) => {
+  document.addEventListener("keydown", (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       collapseOthers(null);
     }
