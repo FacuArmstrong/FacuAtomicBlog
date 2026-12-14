@@ -61,7 +61,7 @@ function formatRating(rating: number) {
       {tickets.length === 0 ? (
         <p class="text-sm opacity-70">todavía no cargaste ningún ticket ni caja.</p>
       ) : (
-        <div class="grid grid-cols-4 gap-x-10 gap-y-12 sm:gap-x-16 sm:gap-y-16 items-start">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-10 sm:gap-x-16 sm:gap-y-16 items-start">
           {tickets.map((item) => {
             const fechaStr = item.data.date.toLocaleDateString("es-AR", {
               day: "2-digit",
