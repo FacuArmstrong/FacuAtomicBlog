@@ -31,7 +31,7 @@ function normalizeAsset(raw?: string): string {
 
           <div class="cd-rack-shelves-stack" data-cd-shelves-container>
             <div class="cd-rack-tier">
-              <div class="cd-rack-row flex flex-wrap items-end justify-start">
+              <div class="cd-rack-row flex items-end justify-end">
                 {cds.map((cd, idx) => {
                   const spineImg = normalizeAsset(cd.data.spineImage);
                   const coverImg = normalizeAsset(cd.data.cover);
@@ -217,46 +217,16 @@ function normalizeAsset(raw?: string): string {
     review: c.data.review,
   }));
 
-  /* Reparto automático de lomos en pisos con repisa según el ancho disponible */
-  const shelvesContainer = document.querySelector("[data-cd-shelves-container]");
-  const allSpineSlots = shelvesContainer
-    ? Array.from(shelvesContainer.querySelectorAll(".cd-spine-slot"))
-    : [];
+  function initCdRack() {
+    const shelvesContainer = document.querySelector("[data-cd-shelves-container]");
+    if (!shelvesContainer) return;
 
-  let lastCdLayoutKey = "";
+    const allSpineSlots = Array.from(shelvesContainer.querySelectorAll(".cd-spine-slot"));
+    if (allSpineSlots.length === 0) return;
 
-  function layoutCdShelves() {
-    if (!shelvesContainer || allSpineSlots.length === 0) return;
+    let lastCdLayoutSignature = "";
 
-    const containerWidth = shelvesContainer.clientWidth;
-    if (!containerWidth) return;
-
-    const usableWidth = Math.max(150, containerWidth - 28);
-    const slotWidth = window.innerWidth >= 640 ? 28 : 24;
-    const gapPx = 3;
-
-    const maxPerRow = Math.max(1, Math.floor((usableWidth + gapPx) / (slotWidth + gapPx)));
-    const rows = [];
-
-    for (let i = 0; i < allSpineSlots.length; i += maxPerRow) {
-      rows.push(allSpineSlots.slice(i, i + maxPerRow));
-    }
-
-    const layoutKey = rows.map((r) => r.length).join("-");
-    if (layoutKey === lastCdLayoutKey) return;
-    lastCdLayoutKey = layoutKey;
-
-    shelvesContainer.innerHTML = "";
-
-    rows.forEach((rowSlots) => {
-      const tier = document.createElement("div");
-      tier.className = "cd-rack-tier";
-
-      const row = document.createElement("div");
-      row.className = "cd-rack-row flex items-end justify-start";
-
-      rowSlots.forEach((slot) => row.appendChild(slot));
-
+    function buildCdPlank() {
       const plank = document.createElement("div");
       plank.className = "cd-rack-plank";
       plank.setAttribute("aria-hidden", "true");
@@ -264,20 +234,90 @@ function normalizeAsset(raw?: string): string {
       const lip = document.createElement("span");
       lip.className = "cd-rack-plank-lip";
       plank.appendChild(lip);
+      return plank;
+    }
 
-      tier.appendChild(row);
-      tier.appendChild(plank);
-      shelvesContainer.appendChild(tier);
+    function layoutCdShelves() {
+      const containerWidth = shelvesContainer.clientWidth || shelvesContainer.getBoundingClientRect().width;
+      if (!containerWidth || containerWidth <= 0) return;
+
+      const isMobile = window.innerWidth < 640;
+      const horizontalPadding = isMobile ? 16 : 32;
+      const usableWidth = Math.max(120, Math.floor(containerWidth - horizontalPadding));
+      const baseSlotWidth = isMobile ? 24 : 28;
+      const gapPx = 3;
+
+      const mobileScale = isMobile ? Math.min(1, Math.max(0.72, usableWidth / 280)) : 1;
+      const slotWidth = Math.max(14, Math.floor(baseSlotWidth * mobileScale));
+
+      const signature = `${usableWidth}:${slotWidth}:${allSpineSlots.length}`;
+      if (signature === lastCdLayoutSignature) return;
+      lastCdLayoutSignature = signature;
+
+      // Llenado de abajo hacia arriba: los más viejos van abajo, los más nuevos suben arriba
+      const bottomUpSlots = [...allSpineSlots].reverse();
+      const rowsFromBottom = [];
+      let currentRow = [];
+      let usedWidth = 0;
+
+      for (const slot of bottomUpSlots) {
+        slot.style.width = `${slotWidth}px`;
+        const needed = currentRow.length === 0 ? slotWidth : slotWidth + gapPx;
+
+        if (currentRow.length > 0 && usedWidth + needed > usableWidth) {
+          rowsFromBottom.push(currentRow);
+          currentRow = [slot];
+          usedWidth = slotWidth;
+        } else {
+          currentRow.push(slot);
+          usedWidth += needed;
+        }
+      }
+
+      if (currentRow.length > 0) {
+        rowsFromBottom.push(currentRow);
+      }
+
+      const visualTiers = rowsFromBottom.reverse();
+      const fragment = document.createDocumentFragment();
+
+      visualTiers.forEach((tierSlots) => {
+        const tier = document.createElement("div");
+        tier.className = "cd-rack-tier";
+
+        const row = document.createElement("div");
+        row.className = "cd-rack-row flex items-end justify-end";
+
+        // justify-end + appendChild llena de derecha a izquierda
+        tierSlots.forEach((slot) => {
+          row.appendChild(slot);
+        });
+
+        tier.appendChild(row);
+        tier.appendChild(buildCdPlank());
+        fragment.appendChild(tier);
+      });
+
+      shelvesContainer.replaceChildren(fragment);
+    }
+
+    layoutCdShelves();
+    requestAnimationFrame(layoutCdShelves);
+    setTimeout(layoutCdShelves, 120);
+
+    window.addEventListener("resize", () => {
+      lastCdLayoutSignature = "";
+      layoutCdShelves();
+    });
+
+    window.addEventListener("orientationchange", () => {
+      lastCdLayoutSignature = "";
+      setTimeout(layoutCdShelves, 150);
     });
   }
 
-  layoutCdShelves();
-  if (shelvesContainer && "ResizeObserver" in window) {
-    const ro = new ResizeObserver(() => layoutCdShelves());
-    ro.observe(shelvesContainer);
-  } else {
-    window.addEventListener("resize", layoutCdShelves);
-  }
+  initCdRack();
+  document.addEventListener("astro:page-load", initCdRack);
 
   function formatRating(rating) {
     if (typeof rating !== "number" || Number.isNaN(rating)) return "";
@@ -420,7 +460,7 @@ function normalizeAsset(raw?: string): string {
   });
 </script>
 
-<style>
+<style is:global>
   @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
 
   .cd-cabinet,
@@ -468,14 +508,16 @@ function normalizeAsset(raw?: string): string {
 
   .cd-rack-tier {
     position: relative;
+    width: 100%;
     padding-top: 16px;
     background:
       linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.14) 26%, rgba(0, 0, 0, 0.06) 82%, rgba(0, 0, 0, 0.45) 100%);
   }
 
   .cd-rack-row {
+    width: 100%;
     gap: 3px;
-    padding-inline: 12px;
+    padding-inline: 8px;
     min-height: 212px;
   }
 
@@ -487,9 +529,11 @@ function normalizeAsset(raw?: string): string {
   }
 
   .cd-rack-plank {
+    display: block;
     position: relative;
     height: 14px;
     width: 100%;
+    flex-shrink: 0;
     background: linear-gradient(180deg, #475569 0%, #273449 52%, #0f172a 100%);
     border-top: 1px solid rgba(224, 242, 254, 0.28);
     border-bottom: 1px solid #060911;
@@ -500,6 +544,7 @@ function normalizeAsset(raw?: string): string {
   }
 
   .cd-rack-plank-lip {
+    display: block;
     position: absolute;
     inset-inline: 0;
     top: 0;
