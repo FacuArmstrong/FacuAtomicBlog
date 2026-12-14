@@ -84,11 +84,11 @@ function formatRating(rating: number) {
                     <div class="dvd-box-3d relative w-full">
                       <div class="dvd-spine" aria-hidden="true" />
 
-                      <div class="dvd-tray relative flex aspect-[135/190] w-full flex-col justify-between overflow-hidden rounded-xl p-3 !text-white">
+                      <div class="dvd-tray relative flex aspect-[135/190] w-full flex-col justify-between overflow-hidden rounded-xl p-2.5 !text-white">
                         <div class="case-gloss" aria-hidden="true" />
 
                         <div class="dvd-popup-slot relative z-10 flex flex-1 flex-col items-center justify-center py-1">
-                          <div class="dvd-disc relative flex h-36 w-36 items-center justify-center rounded-full">
+                          <div class="dvd-disc relative flex h-28 w-28 items-center justify-center rounded-full">
                             {item.data.poster && (
                               <img
                                 src={item.data.poster}
@@ -97,49 +97,49 @@ function formatRating(rating: number) {
                               />
                             )}
                             <div class="dvd-disc-sheen absolute inset-0 rounded-full" />
-                            <div class="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/55 bg-white/30">
-                              <div class="h-4 w-4 rounded-full border border-white/65 bg-[#0b1220]" />
+                            <div class="relative z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/55 bg-white/30">
+                              <div class="h-3 w-3 rounded-full border border-white/65 bg-[#0b1220]" />
                             </div>
-                            <span class="dvd-disc-badge absolute bottom-3 z-10 rounded bg-black/75 px-1.5 py-0.5 text-[7px] font-bold tracking-widest uppercase !text-white">
+                            <span class="dvd-disc-badge absolute bottom-2.5 z-10 rounded bg-black/75 px-1.5 py-0.5 text-[6px] font-bold tracking-widest uppercase !text-white">
                               DVD VIDEO
                             </span>
                           </div>
                         </div>
 
-                        <div class="case-booklet relative z-10 shrink-0 rounded-md border border-white/15 bg-[#101624]/95 p-2.5 !text-white">
-                          <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-1 text-[8.5px] uppercase tracking-wider">
-                            <span class="!text-[#9be7ff]">{item.data.formato || "DVD EDITION"}</span>
-                            <span class="!text-white">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
+                        <div class="case-booklet relative z-10 shrink-0 rounded-md border border-white/15 bg-[#101624]/95 p-2 !text-white">
+                          <div class="flex items-center justify-between gap-1.5 border-b border-white/15 pb-1 text-[7.5px] uppercase tracking-wider">
+                            <span class="truncate !text-[#9be7ff]">{item.data.formato || "DVD EDITION"}</span>
+                            <span class="shrink-0 !text-white">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
                           </div>
-                          <h3 class="mt-1 text-xs font-black uppercase leading-tight !text-white">
+                          <h3 class="mt-1 truncate text-[10px] font-black uppercase leading-tight !text-white">
                             {item.data.title}
                           </h3>
-                          <p class="mt-0.5 text-[8.5px] uppercase tracking-wider !text-white/75">
+                          <p class="mt-0.5 truncate text-[7.5px] uppercase tracking-wider !text-white/75">
                             {item.data.cine || "CASA"} · {fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}
                           </p>
-                          <p class="mt-1.5 max-h-16 overflow-y-auto pr-1 text-[11px] leading-snug !text-white/95">
+                          <p class="mt-1 max-h-12 overflow-y-auto pr-0.5 text-[9.5px] leading-snug !text-white/95">
                             "{item.data.review}"
                           </p>
-                          <p class="mt-1.5 text-right text-[8px] uppercase tracking-widest !text-[#9be7ff]">
+                          <p class="mt-1 text-right text-[7px] uppercase tracking-widest !text-[#9be7ff]">
                             [ TOCAR PARA CERRAR ]
                           </p>
                         </div>
                       </div>
 
-                      <div class="dvd-lid case-shell absolute inset-0 z-20 aspect-[135/190] w-full rounded-xl p-[5px] !text-white">
+                      <div class="dvd-lid case-shell absolute inset-0 z-20 aspect-[135/190] w-full rounded-xl p-[4px] !text-white">
                         <div class="case-gloss" aria-hidden="true" />
 
                         <div class="relative z-10 flex h-full w-full flex-col overflow-hidden rounded-[8px] bg-[#0e1118] !text-white">
-                          <div class="case-top-band shrink-0 px-2.5 pt-1.5 pb-1.5 !text-white">
-                            <div class="flex items-center justify-between gap-2 text-[8.5px] font-bold tracking-[0.15em] uppercase">
-                              <span class="!text-white">{item.data.cine || "CASA"}</span>
-                              <span class="!text-white">{fechaStr}{item.data.hora ? ` · ${item.data.hora}` : ""}</span>
+                          <div class="case-top-band shrink-0 px-2 pt-1 pb-1 !text-white">
+                            <div class="flex items-center justify-between gap-1.5 text-[7.5px] font-bold tracking-[0.12em] uppercase">
+                              <span class="truncate !text-white">{item.data.cine || "CASA"}</span>
+                              <span class="shrink-0 !text-white">{fechaStr}</span>
                             </div>
-                            <div class="mt-1 flex items-center justify-between gap-2 border-t border-white/20 pt-1 text-[9.5px] font-black tracking-[0.14em] uppercase">
+                            <div class="mt-1 flex items-center justify-between gap-1.5 border-t border-white/20 pt-1 text-[8px] font-black tracking-[0.12em] uppercase">
                               <span class="case-format-label truncate !text-[#9be7ff]">
                                 {item.data.formato || "DVD EDITION"}
                               </span>
-                              <span class="shrink-0 rounded bg-white/15 px-1.5 py-0.5 text-[8.5px] !text-white">
+                              <span class="shrink-0 rounded bg-white/15 px-1 py-0.5 text-[7.5px] !text-white">
                                 {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
                               </span>
                             </div>
@@ -153,18 +153,18 @@ function formatRating(rating: number) {
                                 class="h-full w-full object-cover object-center"
                               />
                             ) : (
-                              <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest !text-white/60">
+                              <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-3 text-center text-[10px] uppercase tracking-widest !text-white/60">
                                 {item.data.title}
                               </div>
                             )}
 
-                            <div class="case-poster-fade pointer-events-none absolute inset-x-0 bottom-0 h-20" />
+                            <div class="case-poster-fade pointer-events-none absolute inset-x-0 bottom-0 h-16" />
 
-                            <div class="relative z-10 flex h-full items-end justify-between p-2.5 !text-white">
-                              <span class="case-poster-title truncate text-xs font-bold uppercase tracking-wider !text-white">
+                            <div class="relative z-10 flex h-full items-end justify-between gap-1.5 p-2 !text-white">
+                              <span class="case-poster-title truncate text-[10px] font-bold uppercase tracking-wider !text-white">
                                 {item.data.title}
                               </span>
-                              <span class="shrink-0 rounded border border-white/25 bg-black/60 px-1.5 py-0.5 text-[8px] uppercase tracking-widest !text-white">
+                              <span class="shrink-0 rounded border border-white/25 bg-black/60 px-1 py-0.5 text-[7px] uppercase tracking-widest !text-white">
                                 ABRIR
                               </span>
                             </div>
@@ -190,42 +190,42 @@ function formatRating(rating: number) {
                   <div class="ticket-flip-card relative w-full">
                     {/* FRENTE: TALÓN DE CINE */}
                     <article class="ticket-face ticket-front ticket-paper w-full shadow-lg">
-                      <div class="px-5 pt-6 pb-3">
-                        <div class="flex items-center justify-between gap-2 text-[13px] tracking-tight uppercase leading-tight">
-                          <span class="ticket-ink">TALON ESPECTADOR</span>
-                          <span class="ticket-ink-muted">{ticketCode}</span>
+                      <div class="px-4 pt-4 pb-2">
+                        <div class="flex items-center justify-between gap-1.5 text-[10.5px] tracking-tight uppercase leading-tight">
+                          <span class="ticket-ink truncate">TALON ESPECTADOR</span>
+                          <span class="ticket-ink-muted shrink-0">{ticketCode}</span>
                         </div>
-                        <p class="ticket-ink text-[13px] leading-tight mb-1.5">
+                        <p class="ticket-ink truncate text-[10.5px] leading-tight mb-1">
                           {item.data.cine}
                         </p>
 
-                        <div class="ticket-banner my-1.5 flex items-center justify-center px-2 py-1.5 text-center">
-                          <span class="ticket-banner-label text-2xl font-black tracking-widest uppercase">
+                        <div class="ticket-banner my-1 flex items-center justify-center px-1.5 py-1 text-center">
+                          <span class="ticket-banner-label text-lg font-black tracking-widest uppercase">
                             {item.data.sala || "SALA 01"}
                           </span>
                         </div>
 
-                        <h2 class="ticket-ink mt-2 text-[22px] font-bold uppercase leading-[1.05] tracking-tight">
+                        <h2 class="ticket-ink mt-1.5 text-base font-bold uppercase leading-[1.06] tracking-tight">
                           {item.data.title}
                         </h2>
 
-                        <p class="ticket-ink mt-1 text-[17px] tracking-tight">
+                        <p class="ticket-ink mt-1 text-[13px] tracking-tight">
                           {fechaStr}{item.data.hora ? ` ${item.data.hora}` : ""}
                         </p>
 
-                        <div class="ticket-seat-badge mt-1.5 inline-block px-2 py-0.5 text-[15px] font-bold uppercase tracking-wider">
+                        <div class="ticket-seat-badge mt-1 inline-block px-1.5 py-0.5 text-[11.5px] font-bold uppercase tracking-wider">
                           {item.data.asiento || "FILA:A BUT:01"}
                         </div>
 
-                        <p class="ticket-ink mt-1.5 text-[17px] font-bold tracking-tight">
+                        <p class="ticket-ink mt-1 text-[13px] font-bold tracking-tight">
                           {renderStars(item.data.rating)} {formatRating(item.data.rating)}/5
                         </p>
                       </div>
 
-                      <div class="border-t border-dashed border-[#181818]/70 my-1" />
+                      <div class="border-t border-dashed border-[#181818]/70 my-0.5" />
 
-                      <div class="px-5 pt-2.5 pb-6">
-                        <p class="ticket-ink text-[13.5px] leading-snug">
+                      <div class="px-4 pt-2 pb-4">
+                        <p class="ticket-ink text-[11px] leading-snug">
                           "{item.data.review}"
                         </p>
                       </div>
@@ -233,7 +233,7 @@ function formatRating(rating: number) {
 
                     {/* REVERSO: PÓSTER DE LA PELI */}
                     <article class="ticket-face ticket-back absolute inset-0 flex h-full w-full flex-col overflow-hidden rounded-md border-2 border-[#181818] shadow-xl">
-                      <div class="ticket-back-bar flex shrink-0 items-center justify-between gap-2 border-b border-white/15 px-3 py-2 text-[10px] font-bold uppercase tracking-wider">
+                      <div class="ticket-back-bar flex shrink-0 items-center justify-between gap-1.5 border-b border-white/15 px-2.5 py-1.5 text-[8.5px] font-bold uppercase tracking-wider">
                         <span class="ticket-back-light truncate">{item.data.cine} · {item.data.sala || "SALA 01"}</span>
                         <span class="ticket-back-light shrink-0">{renderStars(item.data.rating)} {formatRating(item.data.rating)}/5</span>
                       </div>
@@ -246,13 +246,13 @@ function formatRating(rating: number) {
                             class="h-full w-full object-cover object-center"
                           />
                         ) : (
-                          <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-4 text-center text-xs uppercase tracking-widest text-white/75">
+                          <div class="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1e2638] to-[#0b0d12] p-3 text-center text-[10px] uppercase tracking-widest text-white/75">
                             SIN PÓSTER CARGADO · {item.data.title}
                           </div>
                         )}
                       </div>
 
-                      <div class="ticket-back-bar flex shrink-0 items-center justify-between gap-2 px-3 py-2 text-[9.5px] uppercase tracking-wider">
+                      <div class="ticket-back-bar flex shrink-0 items-center justify-between gap-1.5 px-2.5 py-1.5 text-[8px] uppercase tracking-wider">
                         <span class="ticket-back-light truncate font-bold">{item.data.title}</span>
                         <span class="ticket-back-accent shrink-0">[ VOLVER ]</span>
                       </div>
@@ -342,23 +342,20 @@ function formatRating(rating: number) {
     font-family: "Share Tech Mono", monospace;
   }
 
-  /* Miniatura en la grilla de 4 columnas manteniendo proporciones */
-  .ticket-slot .dvd-box-wrapper {
-    zoom: 0.45;
-  }
-
+  /* Miniatura compacta en la grilla de 4 columnas */
+  .ticket-slot .dvd-box-wrapper,
   .ticket-slot .ticket-flip-scene {
     zoom: 0.45;
   }
 
-  /* Al agrandarse, vuelve a escala 1:1 original en el centro de la pantalla */
+  /* Al ir al medio, sube a escala intermedia (220px / 235px) */
   .dvd-box-wrapper.is-enlarged {
     position: fixed;
     top: 50%;
     left: 50%;
     z-index: 50;
-    width: 290px;
-    max-width: 90vw;
+    width: 220px;
+    max-width: 88vw;
     zoom: 1;
     transform: translate(-50%, -50%);
     perspective: 1300px;
@@ -370,8 +367,8 @@ function formatRating(rating: number) {
     top: 50%;
     left: 50%;
     z-index: 50;
-    width: 310px;
-    max-width: 90vw;
+    width: 235px;
+    max-width: 88vw;
     zoom: 1;
     transform: translate(-50%, -50%);
     perspective: 1200px;
@@ -392,7 +389,7 @@ function formatRating(rating: number) {
     top: 4px;
     bottom: 4px;
     left: 0;
-    width: 11px;
+    width: 9px;
     border-radius: 10px 0 0 10px;
     background: linear-gradient(
       90deg,
@@ -447,7 +444,7 @@ function formatRating(rating: number) {
   }
 
   .dvd-box-wrapper.is-open .dvd-popup-slot {
-    transform: translateY(-6px) translateZ(26px) scale(1.08);
+    transform: translateY(-5px) translateZ(26px) scale(1.06);
     opacity: 1;
   }
 
@@ -540,7 +537,7 @@ function formatRating(rating: number) {
   }
 
   .ticket-flip-scene.is-flipped .ticket-flip-card {
-    transform: translateY(-10px) scale(1.03) rotateY(180deg);
+    transform: translateY(-8px) scale(1.02) rotateY(180deg);
   }
 
   .ticket-face {
