@@ -1185,4 +1185,37 @@ function getPalette(raw?: string) {
     border: 1px solid rgba(255, 255, 255, 0.25);
     cursor: pointer;
   }
+
+  /* Blindaje total de contraste en modo oscuro */
+  .book-stage-backdrop .tray-review-sheet,
+  .book-stage-backdrop .tray-review-sheet *,
+  .book-stage-backdrop .lid-info-paper,
+  .book-stage-backdrop .lid-info-paper * {
+    color: #181818 !important;
+  }
+
+  .book-stage-backdrop .tray-review-sheet .book-ink-muted,
+  .book-stage-backdrop .lid-info-paper .book-ink-muted,
+  .book-stage-backdrop .lid-info-paper .lid-book-author,
+  .book-stage-backdrop .lid-info-paper .lid-book-meta {
+    color: rgba(24, 24, 24, 0.75) !important;
+  }
+
+  .book-stage-backdrop .lid-info-paper .lid-badge {
+    background-color: #181818 !important;
+    color: #f4f3ef !important;
+  }
+
+  .book-slot.spine-is-light .spine-title {
+    color: #181818 !important;
+  }
+
+  .book-slot.spine-is-dark .spine-title {
+    color: #f8f7f2 !important;
+  }
+
+  .book-stage-backdrop .stage-action-btn {
+    background-color: #181818 !important;
+    color: #f4f3ef !important;
+  }
 </style>
