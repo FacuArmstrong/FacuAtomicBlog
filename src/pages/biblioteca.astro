@@ -73,10 +73,10 @@ function getPalette(raw?: string) {
           {/* Cornisa superior del mueble */}
           <div class="bookcase-crown" aria-hidden="true" />
 
-          {/* Contenedor dinámico de pisos */}
+          {/* Contenedor dinámico de pisos (se llenan de abajo hacia arriba y de derecha a izquierda con tabla real entre cada fila) */}
           <div class="bookcase-shelves-stack" data-shelves-container>
             <div class="bookcase-tier">
-              <div class="shelf-row flex flex-wrap items-end justify-start">
+              <div class="shelf-row flex items-end justify-end">
                 {books.map((book, idx) => {
                   const grosor = normalizeGrosor(book.data.grosor);
                   const palette = getPalette(book.data.lomoColor);
@@ -231,87 +231,104 @@ function getPalette(raw?: string) {
     review: b.data.review,
   }));
 
-  /* Reparto automático de libros en pisos reales con tabla de madera cuando se acaba el ancho */
-  const shelvesContainer = document.querySelector("[data-shelves-container]");
-  const allBookSlots = shelvesContainer
-    ? Array.from(shelvesContainer.querySelectorAll(".book-slot"))
-    : [];
+  function initBookcase() {
+    const shelvesContainer = document.querySelector("[data-shelves-container]");
+    if (!shelvesContainer) return;
 
-  let lastShelfColsKey = "";
+    const masterSlots = Array.from(shelvesContainer.querySelectorAll(".book-slot"));
+    if (masterSlots.length === 0) return;
 
-  function layoutBookcaseShelves() {
-    if (!shelvesContainer || allBookSlots.length === 0) return;
+    let lastLayoutSignature = "";
 
-    const containerWidth = shelvesContainer.clientWidth;
-    if (!containerWidth) return;
+    function getSlotWidth(slot) {
+      if (slot.classList.contains("grosor-fino")) return 36;
+      if (slot.classList.contains("grosor-grueso")) return 74;
+      return 52;
+    }
 
-    // Espacio interior útil de cada piso (descontando laterales y padding horizontal)
-    const usableWidth = Math.max(180, containerWidth - 28);
-    const gapPx = 3;
+    function layoutBookcaseShelves() {
+      const containerWidth = shelvesContainer.getBoundingClientRect().width;
+      if (!containerWidth || containerWidth <= 0) return;
 
-    const rows = [];
-    let currentRow = [];
-    let usedWidth = 0;
+      const isDesktop = window.innerWidth >= 640;
+      const horizontalPadding = isDesktop ? 32 : 24;
+      const usableWidth = Math.max(120, Math.floor(containerWidth - horizontalPadding));
+      const gapPx = 3;
 
-    for (const slot of allBookSlots) {
-      const slotWidth = slot.classList.contains("grosor-fino")
-        ? 36
-        : slot.classList.contains("grosor-grueso")
-          ? 74
-          : 52;
+      const signature = `${usableWidth}:${masterSlots.length}`;
+      if (signature === lastLayoutSignature) return;
+      lastLayoutSignature = signature;
 
-      const needed = currentRow.length === 0 ? slotWidth : slotWidth + gapPx;
+      // Se llena de abajo hacia arriba, y cada fila se llena de derecha a izquierda:
+      // el primer libro de cada fila va pegado a la derecha y los siguientes se agregan hacia la izquierda.
+      const bottomUpSlots = [...masterSlots].reverse();
+      const rowsFromBottom = [];
+      let currentRow = [];
+      let usedWidth = 0;
 
-      if (currentRow.length > 0 && usedWidth + needed > usableWidth) {
-        rows.push(currentRow);
-        currentRow = [slot];
-        usedWidth = slotWidth;
-      } else {
-        currentRow.push(slot);
-        usedWidth += needed;
+      for (const slot of bottomUpSlots) {
+        const w = getSlotWidth(slot);
+        const needed = currentRow.length === 0 ? w : w + gapPx;
+
+        if (currentRow.length > 0 && usedWidth + needed > usableWidth) {
+          rowsFromBottom.push(currentRow);
+          currentRow = [slot];
+          usedWidth = w;
+        } else {
+          currentRow.push(slot);
+          usedWidth += needed;
+        }
       }
+
+      if (currentRow.length > 0) {
+        rowsFromBottom.push(currentRow);
+      }
+
+      const visualTiers = rowsFromBottom.reverse();
+      const fragment = document.createDocumentFragment();
+
+      visualTiers.forEach((tierSlots) => {
+        const tier = document.createElement("div");
+        tier.className = "bookcase-tier";
+
+        const row = document.createElement("div");
+        row.className = "shelf-row flex items-end justify-end";
+
+        // Al tener justify-end, appendChild coloca el primer elemento a la derecha
+        // y los siguientes se van sumando hacia la izquierda.
+        tierSlots.forEach((slot) => {
+          row.appendChild(slot);
+        });
+
+        const plank = document.createElement("div");
+        plank.className = "shelf-plank";
+        plank.setAttribute("aria-hidden", "true");
+
+        const lip = document.createElement("span");
+        lip.className = "shelf-plank-lip";
+        plank.appendChild(lip);
+
+        tier.appendChild(row);
+        tier.appendChild(plank);
+        fragment.appendChild(tier);
+      });
+
+      shelvesContainer.replaceChildren(fragment);
     }
 
-    if (currentRow.length > 0) {
-      rows.push(currentRow);
+    layoutBookcaseShelves();
+    requestAnimationFrame(layoutBookcaseShelves);
+
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(() => layoutBookcaseShelves());
+      ro.observe(shelvesContainer);
+    } else {
+      window.addEventListener("resize", layoutBookcaseShelves);
     }
-
-    const layoutKey = rows.map((r) => r.length).join("-");
-    if (layoutKey === lastShelfColsKey) return;
-    lastShelfColsKey = layoutKey;
-
-    shelvesContainer.innerHTML = "";
-
-    rows.forEach((rowSlots) => {
-      const tier = document.createElement("div");
-      tier.className = "bookcase-tier";
-
-      const row = document.createElement("div");
-      row.className = "shelf-row flex items-end justify-start";
-
-      rowSlots.forEach((slot) => row.appendChild(slot));
-
-      const plank = document.createElement("div");
-      plank.className = "shelf-plank";
-      plank.setAttribute("aria-hidden", "true");
-
-      const lip = document.createElement("span");
-      lip.className = "shelf-plank-lip";
-      plank.appendChild(lip);
-
-      tier.appendChild(row);
-      tier.appendChild(plank);
-      shelvesContainer.appendChild(tier);
-    });
   }
 
-  layoutBookcaseShelves();
-  if (shelvesContainer && "ResizeObserver" in window) {
-    const ro = new ResizeObserver(() => layoutBookcaseShelves());
-    ro.observe(shelvesContainer);
-  } else {
-    window.addEventListener("resize", layoutBookcaseShelves);
-  }
+  initBookcase();
+  document.addEventListener("astro:page-load", initBookcase);
 
   const PALETTES = {
     azul: { main: "#1d3557", light: "#2f558a", dark: "#112036", accent: "#9be7ff" },
