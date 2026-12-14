@@ -70,10 +70,8 @@ function getPalette(raw?: string) {
         <p class="text-sm opacity-70">todavía no cargaste ningún libro en la biblioteca.</p>
       ) : (
         <section class="bookcase-furniture rounded-2xl" data-bookcase>
-          {/* Cornisa superior del mueble */}
           <div class="bookcase-crown" aria-hidden="true" />
 
-          {/* Contenedor dinámico de pisos (se llenan de abajo hacia arriba y de derecha a izquierda con tabla real entre cada fila) */}
           <div class="bookcase-shelves-stack" data-shelves-container>
             <div class="bookcase-tier">
               <div class="shelf-row flex items-end justify-end">
@@ -113,7 +111,6 @@ function getPalette(raw?: string) {
             </div>
           </div>
 
-          {/* Zócalo inferior del mueble */}
           <div class="bookcase-baseboard" aria-hidden="true" />
         </section>
       )}
@@ -135,19 +132,16 @@ function getPalette(raw?: string) {
         data-open="false"
       >
         <div class="book-case-rig">
-          {/* LOMO IZQUIERDO (se oculta al abrirse) */}
           <div class="case-left-spine" aria-hidden="true">
             <span class="case-spine-text" data-book-spine-title></span>
           </div>
 
-          {/* BLOQUE DE HOJAS CERRADO */}
           <div class="closed-pages-group" aria-hidden="true">
             <div class="closed-pages-top" />
             <div class="closed-pages-side" />
             <div class="closed-back-edge" />
           </div>
 
-          {/* CUERPO DERECHO (LADO DEL DVD -> HOJA CON LA RESEÑA) */}
           <div class="dvd-side-tray" data-tray-toggle>
             <div class="tray-pages-top" aria-hidden="true" />
             <div class="tray-pages-bottom" aria-hidden="true" />
@@ -167,7 +161,6 @@ function getPalette(raw?: string) {
             </div>
           </div>
 
-          {/* TAPA QUE ABRE COMO EL DVD (PORTADA ADELANTE · HOJA CON TÍTULO Y AUTOR ADENTRO) */}
           <div class="dvd-hinged-lid" data-cover-toggle>
             <div class="lid-cover-front">
               <img
@@ -240,34 +233,39 @@ function getPalette(raw?: string) {
 
     let lastLayoutSignature = "";
 
-    function getSlotWidth(slot) {
+    function getBaseWidth(slot) {
       if (slot.classList.contains("grosor-fino")) return 36;
       if (slot.classList.contains("grosor-grueso")) return 74;
       return 52;
     }
 
     function layoutBookcaseShelves() {
-      const containerWidth = shelvesContainer.getBoundingClientRect().width;
+      const containerWidth = shelvesContainer.clientWidth || shelvesContainer.getBoundingClientRect().width;
       if (!containerWidth || containerWidth <= 0) return;
 
-      const isDesktop = window.innerWidth >= 640;
-      const horizontalPadding = isDesktop ? 32 : 24;
+      const isMobile = window.innerWidth < 640;
+      const horizontalPadding = isMobile ? 20 : 32;
       const usableWidth = Math.max(120, Math.floor(containerWidth - horizontalPadding));
-      const gapPx = 3;
+      const gapPx = isMobile ? 2 : 3;
 
-      const signature = `${usableWidth}:${masterSlots.length}`;
+      // En celu escalamos levemente el ancho de lomos si la pantalla es angosta
+      // para que entren bien varios libros por fila y llenen de derecha a izquierda.
+      const mobileScale = isMobile ? Math.min(1, Math.max(0.72, usableWidth / 280)) : 1;
+
+      const signature = `${usableWidth}:${mobileScale.toFixed(3)}:${masterSlots.length}`;
       if (signature === lastLayoutSignature) return;
       lastLayoutSignature = signature;
 
-      // Se llena de abajo hacia arriba, y cada fila se llena de derecha a izquierda:
-      // el primer libro de cada fila va pegado a la derecha y los siguientes se agregan hacia la izquierda.
+      // Llenado de abajo hacia arriba: los más viejos van abajo, los más nuevos suben arriba.
       const bottomUpSlots = [...masterSlots].reverse();
       const rowsFromBottom = [];
       let currentRow = [];
       let usedWidth = 0;
 
       for (const slot of bottomUpSlots) {
-        const w = getSlotWidth(slot);
+        const w = Math.round(getBaseWidth(slot) * mobileScale);
+        slot.style.width = `${w}px`;
+
         const needed = currentRow.length === 0 ? w : w + gapPx;
 
         if (currentRow.length > 0 && usedWidth + needed > usableWidth) {
@@ -294,8 +292,7 @@ function getPalette(raw?: string) {
         const row = document.createElement("div");
         row.className = "shelf-row flex items-end justify-end";
 
-        // Al tener justify-end, appendChild coloca el primer elemento a la derecha
-        // y los siguientes se van sumando hacia la izquierda.
+        // justify-end + appendChild llena de derecha a izquierda
         tierSlots.forEach((slot) => {
           row.appendChild(slot);
         });
@@ -318,13 +315,17 @@ function getPalette(raw?: string) {
 
     layoutBookcaseShelves();
     requestAnimationFrame(layoutBookcaseShelves);
+    setTimeout(layoutBookcaseShelves, 120);
 
-    if ("ResizeObserver" in window) {
-      const ro = new ResizeObserver(() => layoutBookcaseShelves());
-      ro.observe(shelvesContainer);
-    } else {
-      window.addEventListener("resize", layoutBookcaseShelves);
-    }
+    window.addEventListener("resize", () => {
+      lastLayoutSignature = "";
+      layoutBookcaseShelves();
+    });
+
+    window.addEventListener("orientationchange", () => {
+      lastLayoutSignature = "";
+      setTimeout(layoutBookcaseShelves, 150);
+    });
   }
 
   initBookcase();
@@ -502,7 +503,6 @@ function getPalette(raw?: string) {
     font-family: "Share Tech Mono", monospace;
   }
 
-  /* MUEBLE DE BIBLIOTECA REALISTA EN MADERA CON PROFUNDIDAD */
   .bookcase-furniture {
     position: relative;
     overflow: hidden;
@@ -548,18 +548,19 @@ function getPalette(raw?: string) {
   }
 
   .shelf-row {
-    gap: 3px;
-    padding-inline: 12px;
-    min-height: 242px;
+    gap: 2px;
+    padding-inline: 10px;
+    min-height: 224px;
   }
 
   @media (min-width: 640px) {
     .shelf-row {
+      gap: 3px;
       padding-inline: 16px;
+      min-height: 242px;
     }
   }
 
-  /* TABLA DE MADERA DE CADA PISO */
   .shelf-plank {
     position: relative;
     height: 16px;
@@ -596,7 +597,6 @@ function getPalette(raw?: string) {
     border-top: 1px solid rgba(255, 224, 185, 0.14);
   }
 
-  /* 3 TAMAÑOS DE LOMO REALISTAS EN EL ESTANTE */
   .book-slot {
     cursor: pointer;
     user-select: none;
@@ -614,17 +614,31 @@ function getPalette(raw?: string) {
 
   .book-slot.grosor-fino {
     width: 36px;
-    height: 204px;
+    height: 192px;
   }
 
   .book-slot.grosor-medio {
     width: 52px;
-    height: 222px;
+    height: 208px;
   }
 
   .book-slot.grosor-grueso {
     width: 74px;
-    height: 240px;
+    height: 222px;
+  }
+
+  @media (min-width: 640px) {
+    .book-slot.grosor-fino {
+      height: 204px;
+    }
+
+    .book-slot.grosor-medio {
+      height: 222px;
+    }
+
+    .book-slot.grosor-grueso {
+      height: 240px;
+    }
   }
 
   .spine-btn {
@@ -657,7 +671,6 @@ function getPalette(raw?: string) {
       inset 0 -4px 7px rgba(0, 0, 0, 0.28);
   }
 
-  /* Canto superior de hojas asomando levemente sobre la tapa */
   .spine-top-pages {
     pointer-events: none;
     position: absolute;
@@ -674,7 +687,6 @@ function getPalette(raw?: string) {
     opacity: 0.72;
   }
 
-  /* Nervaduras / relieves del lomo */
   .spine-rib {
     pointer-events: none;
     width: 82%;
@@ -689,7 +701,6 @@ function getPalette(raw?: string) {
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
   }
 
-  /* Sombra de contacto donde el libro apoya en la madera */
   .spine-base-shadow {
     pointer-events: none;
     position: absolute;
@@ -704,13 +715,20 @@ function getPalette(raw?: string) {
     transform: rotate(180deg);
     color: var(--spine-ink) !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
-    max-height: 174px;
+    max-height: 162px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11px;
+    font-size: 10.5px;
     letter-spacing: 0.08em;
     line-height: 1.15;
+  }
+
+  @media (min-width: 640px) {
+    .spine-title {
+      max-height: 174px;
+      font-size: 11px;
+    }
   }
 
   .spine-is-light .spine-title {
@@ -719,15 +737,14 @@ function getPalette(raw?: string) {
 
   .book-slot.grosor-fino .spine-title {
     font-size: 9.5px;
-    max-height: 164px;
+    max-height: 156px;
   }
 
   .book-slot.grosor-grueso .spine-title {
-    font-size: 12.5px;
-    max-height: 192px;
+    font-size: 12px;
+    max-height: 184px;
   }
 
-  /* Escenario central tipo estuche / libro */
   .book-stage-overlay {
     background-color: rgba(5, 8, 15, 0.85) !important;
     backdrop-filter: blur(6px);
@@ -804,7 +821,6 @@ function getPalette(raw?: string) {
     }
   }
 
-  /* Lomo izquierdo (visible cuando está cerrado, oculto cuando está abierto) */
   .case-left-spine {
     position: absolute;
     top: -3px;
@@ -837,7 +853,6 @@ function getPalette(raw?: string) {
     text-overflow: ellipsis;
   }
 
-  /* Hojas visibles cuando está cerrado */
   .closed-pages-group {
     position: absolute;
     inset: 0;
@@ -897,7 +912,6 @@ function getPalette(raw?: string) {
     box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
   }
 
-  /* LADO DERECHO (DEL DVD): HOJA CON RESEÑA Y CAPAS DE HOJAS */
   .dvd-side-tray {
     position: absolute;
     inset: 0;
@@ -985,7 +999,6 @@ function getPalette(raw?: string) {
     }
   }
 
-  /* TAPA CON BISAGRA TIPO DVD: PORTADA ADELANTE, HOJA CON TÍTULO Y AUTOR ADENTRO */
   .dvd-hinged-lid {
     position: absolute;
     inset: 0;
