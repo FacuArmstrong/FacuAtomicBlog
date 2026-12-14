@@ -69,35 +69,52 @@ function getPalette(raw?: string) {
       {books.length === 0 ? (
         <p class="text-sm opacity-70">todavía no cargaste ningún libro en la biblioteca.</p>
       ) : (
-        <section class="shelf-stage rounded-2xl border border-black/15 p-4 sm:p-6">
-          <div class="shelf-row flex flex-wrap items-end justify-center sm:justify-start gap-3 sm:gap-4 pb-3">
-            {books.map((book, idx) => {
-              const grosor = normalizeGrosor(book.data.grosor);
-              const palette = getPalette(book.data.lomoColor);
-              const lightSpine = isLightHex(palette.main);
-              const inkColor = lightSpine ? "#181818" : "#f8f7f2";
+        <section class="bookcase-furniture rounded-2xl" data-bookcase>
+          {/* Cornisa superior del mueble */}
+          <div class="bookcase-crown" aria-hidden="true" />
 
-              return (
-                <div
-                  class={`book-slot grosor-${grosor} ${lightSpine ? "spine-is-light" : "spine-is-dark"}`}
-                  data-book-index={idx}
-                  style={`--spine-main: ${palette.main}; --spine-light: ${palette.light}; --spine-dark: ${palette.dark}; --spine-accent: ${palette.accent}; --spine-ink: ${inkColor};`}
-                >
-                  <button
-                    type="button"
-                    class="spine-btn flex h-full w-full flex-col items-center justify-center rounded-t-md px-1 py-3 text-center"
-                    data-open-book={idx}
-                    aria-label={`Ver ${book.data.title} de ${book.data.author}`}
-                  >
-                    <span class="spine-title font-bold uppercase tracking-wider">
-                      {book.data.title}
-                    </span>
-                  </button>
-                </div>
-              );
-            })}
+          {/* Contenedor dinámico de pisos */}
+          <div class="bookcase-shelves-stack" data-shelves-container>
+            <div class="bookcase-tier">
+              <div class="shelf-row flex flex-wrap items-end justify-start">
+                {books.map((book, idx) => {
+                  const grosor = normalizeGrosor(book.data.grosor);
+                  const palette = getPalette(book.data.lomoColor);
+                  const lightSpine = isLightHex(palette.main);
+                  const inkColor = lightSpine ? "#181818" : "#f8f7f2";
+
+                  return (
+                    <div
+                      class={`book-slot grosor-${grosor} ${lightSpine ? "spine-is-light" : "spine-is-dark"}`}
+                      data-book-index={idx}
+                      style={`--spine-main: ${palette.main}; --spine-light: ${palette.light}; --spine-dark: ${palette.dark}; --spine-accent: ${palette.accent}; --spine-ink: ${inkColor};`}
+                    >
+                      <button
+                        type="button"
+                        class="spine-btn relative flex h-full w-full flex-col items-center justify-between rounded-t-[4px] px-1 py-3 text-center"
+                        data-open-book={idx}
+                        aria-label={`Ver ${book.data.title} de ${book.data.author}`}
+                      >
+                        <span class="spine-top-pages" aria-hidden="true" />
+                        <span class="spine-rib" aria-hidden="true" />
+                        <span class="spine-title my-auto font-bold uppercase tracking-wider">
+                          {book.data.title}
+                        </span>
+                        <span class="spine-rib" aria-hidden="true" />
+                        <span class="spine-base-shadow" aria-hidden="true" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+              <div class="shelf-plank" aria-hidden="true">
+                <span class="shelf-plank-lip" />
+              </div>
+            </div>
           </div>
-          <div class="shelf-plank h-3.5 w-full rounded-b-md" aria-hidden="true" />
+
+          {/* Zócalo inferior del mueble */}
+          <div class="bookcase-baseboard" aria-hidden="true" />
         </section>
       )}
     </div>
@@ -213,6 +230,88 @@ function getPalette(raw?: string) {
     rating: typeof b.data.rating === "number" ? b.data.rating : null,
     review: b.data.review,
   }));
+
+  /* Reparto automático de libros en pisos reales con tabla de madera cuando se acaba el ancho */
+  const shelvesContainer = document.querySelector("[data-shelves-container]");
+  const allBookSlots = shelvesContainer
+    ? Array.from(shelvesContainer.querySelectorAll(".book-slot"))
+    : [];
+
+  let lastShelfColsKey = "";
+
+  function layoutBookcaseShelves() {
+    if (!shelvesContainer || allBookSlots.length === 0) return;
+
+    const containerWidth = shelvesContainer.clientWidth;
+    if (!containerWidth) return;
+
+    // Espacio interior útil de cada piso (descontando laterales y padding horizontal)
+    const usableWidth = Math.max(180, containerWidth - 28);
+    const gapPx = 3;
+
+    const rows = [];
+    let currentRow = [];
+    let usedWidth = 0;
+
+    for (const slot of allBookSlots) {
+      const slotWidth = slot.classList.contains("grosor-fino")
+        ? 36
+        : slot.classList.contains("grosor-grueso")
+          ? 74
+          : 52;
+
+      const needed = currentRow.length === 0 ? slotWidth : slotWidth + gapPx;
+
+      if (currentRow.length > 0 && usedWidth + needed > usableWidth) {
+        rows.push(currentRow);
+        currentRow = [slot];
+        usedWidth = slotWidth;
+      } else {
+        currentRow.push(slot);
+        usedWidth += needed;
+      }
+    }
+
+    if (currentRow.length > 0) {
+      rows.push(currentRow);
+    }
+
+    const layoutKey = rows.map((r) => r.length).join("-");
+    if (layoutKey === lastShelfColsKey) return;
+    lastShelfColsKey = layoutKey;
+
+    shelvesContainer.innerHTML = "";
+
+    rows.forEach((rowSlots) => {
+      const tier = document.createElement("div");
+      tier.className = "bookcase-tier";
+
+      const row = document.createElement("div");
+      row.className = "shelf-row flex items-end justify-start";
+
+      rowSlots.forEach((slot) => row.appendChild(slot));
+
+      const plank = document.createElement("div");
+      plank.className = "shelf-plank";
+      plank.setAttribute("aria-hidden", "true");
+
+      const lip = document.createElement("span");
+      lip.className = "shelf-plank-lip";
+      plank.appendChild(lip);
+
+      tier.appendChild(row);
+      tier.appendChild(plank);
+      shelvesContainer.appendChild(tier);
+    });
+  }
+
+  layoutBookcaseShelves();
+  if (shelvesContainer && "ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => layoutBookcaseShelves());
+    ro.observe(shelvesContainer);
+  } else {
+    window.addEventListener("resize", layoutBookcaseShelves);
+  }
 
   const PALETTES = {
     azul: { main: "#1d3557", light: "#2f558a", dark: "#112036", accent: "#9be7ff" },
@@ -381,30 +480,119 @@ function getPalette(raw?: string) {
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap");
 
-  .shelf-stage,
+  .bookcase-furniture,
   .book-case-scene {
     font-family: "Share Tech Mono", monospace;
   }
 
-  .shelf-stage {
-    background-color: rgba(24, 24, 24, 0.04);
+  /* MUEBLE DE BIBLIOTECA REALISTA EN MADERA CON PROFUNDIDAD */
+  .bookcase-furniture {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 224, 185, 0.06) 0%, transparent 65%),
+      linear-gradient(180deg, #16110e 0%, #0e0b09 100%);
+    border-left: 11px solid #4a2e19;
+    border-right: 11px solid #3f2614;
+    border-top: 2px solid #6b4426;
+    border-bottom: 2px solid #2b190c;
+    box-shadow:
+      inset 10px 0 18px rgba(0, 0, 0, 0.78),
+      inset -10px 0 18px rgba(0, 0, 0, 0.78),
+      inset 0 12px 24px rgba(0, 0, 0, 0.85),
+      0 18px 36px rgba(0, 0, 0, 0.45);
   }
 
+  @media (min-width: 640px) {
+    .bookcase-furniture {
+      border-left-width: 15px;
+      border-right-width: 15px;
+    }
+  }
+
+  .bookcase-crown {
+    height: 12px;
+    width: 100%;
+    background: linear-gradient(180deg, #6b4426 0%, #4a2e19 65%, #2c1a0d 100%);
+    border-bottom: 1px solid rgba(255, 224, 185, 0.18);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+  }
+
+  .bookcase-shelves-stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bookcase-tier {
+    position: relative;
+    padding-top: 18px;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.14) 24%, rgba(0, 0, 0, 0.06) 82%, rgba(0, 0, 0, 0.45) 100%);
+  }
+
+  .shelf-row {
+    gap: 3px;
+    padding-inline: 12px;
+    min-height: 242px;
+  }
+
+  @media (min-width: 640px) {
+    .shelf-row {
+      padding-inline: 16px;
+    }
+  }
+
+  /* TABLA DE MADERA DE CADA PISO */
   .shelf-plank {
-    background: linear-gradient(180deg, #5c3d28 0%, #3b2516 100%);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    position: relative;
+    height: 16px;
+    width: 100%;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 18px,
+        rgba(0, 0, 0, 0.08) 19px,
+        rgba(0, 0, 0, 0.08) 38px
+      ),
+      linear-gradient(180deg, #744929 0%, #56351c 48%, #351f0f 100%);
+    border-top: 1px solid rgba(255, 226, 188, 0.34);
+    border-bottom: 1px solid #1b0f07;
+    box-shadow:
+      0 8px 16px rgba(0, 0, 0, 0.72),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.55);
+    z-index: 6;
   }
 
-  /* 3 tamaños de lomo en el estante */
+  .shelf-plank-lip {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255, 232, 200, 0.15), rgba(255, 232, 200, 0.38), rgba(255, 232, 200, 0.15));
+  }
+
+  .bookcase-baseboard {
+    height: 16px;
+    width: 100%;
+    background: linear-gradient(180deg, #422714 0%, #26150a 100%);
+    border-top: 1px solid rgba(255, 224, 185, 0.14);
+  }
+
+  /* 3 TAMAÑOS DE LOMO REALISTAS EN EL ESTANTE */
   .book-slot {
     cursor: pointer;
     user-select: none;
-    transition: transform 0.22s ease;
+    flex: 0 0 auto;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     --spine-ink: #f8f7f2;
+    filter: drop-shadow(2px 0 3px rgba(0, 0, 0, 0.65));
   }
 
   .book-slot:hover {
-    transform: translateY(-8px);
+    transform: translateY(-10px) scale(1.015);
+    z-index: 8;
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.75));
   }
 
   .book-slot.grosor-fino {
@@ -423,20 +611,83 @@ function getPalette(raw?: string) {
   }
 
   .spine-btn {
-    background: linear-gradient(90deg, var(--spine-dark) 0%, var(--spine-light) 52%, var(--spine-main) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    box-shadow: 3px 4px 10px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    overflow: hidden;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.42) 0%,
+        rgba(255, 255, 255, 0.16) 18%,
+        rgba(255, 255, 255, 0.04) 48%,
+        rgba(0, 0, 0, 0.14) 82%,
+        rgba(0, 0, 0, 0.5) 100%
+      ),
+      linear-gradient(180deg, var(--spine-light) 0%, var(--spine-main) 50%, var(--spine-dark) 100%) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    border-right: 1px solid rgba(0, 0, 0, 0.65);
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.18),
+      inset 0 -4px 7px rgba(0, 0, 0, 0.55);
   }
 
   .spine-is-light .spine-btn {
-    border-color: rgba(24, 24, 24, 0.24);
+    border-top-color: rgba(255, 255, 255, 0.85);
+    border-left-color: rgba(24, 24, 24, 0.22);
+    border-right-color: rgba(24, 24, 24, 0.35);
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.65),
+      inset 0 -4px 7px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Canto superior de hojas asomando levemente sobre la tapa */
+  .spine-top-pages {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 3px;
+    right: 3px;
+    height: 3px;
+    background: repeating-linear-gradient(
+      90deg,
+      #d6ccb8 0px,
+      #f8f5ee 1.5px,
+      #bfb39b 3px
+    );
+    opacity: 0.72;
+  }
+
+  /* Nervaduras / relieves del lomo */
+  .spine-rib {
+    pointer-events: none;
+    width: 82%;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+  }
+
+  .spine-is-light .spine-rib {
+    background: rgba(24, 24, 24, 0.14);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+
+  /* Sombra de contacto donde el libro apoya en la madera */
+  .spine-base-shadow {
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 8px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.58), transparent);
   }
 
   .spine-title {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     color: var(--spine-ink) !important;
-    max-height: 178px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    max-height: 174px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -445,14 +696,18 @@ function getPalette(raw?: string) {
     line-height: 1.15;
   }
 
+  .spine-is-light .spine-title {
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+
   .book-slot.grosor-fino .spine-title {
     font-size: 9.5px;
-    max-height: 168px;
+    max-height: 164px;
   }
 
   .book-slot.grosor-grueso .spine-title {
     font-size: 12.5px;
-    max-height: 196px;
+    max-height: 192px;
   }
 
   /* Escenario central tipo estuche / libro */
